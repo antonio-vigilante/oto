@@ -1,12 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
 import Menu from '../components/Menu.astro';
-import { classi, dove, home, sito, via } from '../lib/contenuti.js';
+import { classi, dove, home, risolvi, sito, via } from '../lib/contenuti.js';
+
+// Nei siti già in uso queste voci possono mancare
+const scuola = (sito.scuola || '').trim();
+const indirizzo = (sito.sitoScuola || '').trim();
+const sitoScuola = /^https?:\/\//i.test(indirizzo) ? indirizzo : indirizzo && !indirizzo.includes(':') ? `https://${indirizzo}` : '';
 ---
 <Base>
   <section class="largo apertura">
-    <h1>{sito.titolo}</h1>
-    <p>{sito.descrizione}</p>
+    <div>
+      <h1>{sito.titolo}</h1>
+      <p>{sito.descrizione}</p>
+    </div>
+    {(sito.immagine || scuola) && (
+      <div class="insegna">
+        {sito.immagine && <img src={risolvi(sito.immagine)} alt={sito.immagineAlt || ''} />}
+        {scuola && <p>{sitoScuola ? <a href={sitoScuola} rel="noopener">{scuola}</a> : scuola}</p>}
+      </div>
+    )}
   </section>
   {home.map((p) => (
     <section class="percorso" data-colore={p.colore}>
@@ -29,5 +42,5 @@ import { classi, dove, home, sito, via } from '../lib/contenuti.js';
   ))}
   {!home.length && (classi.length
     ? <div class="largo"><Menu /></div>
-    : <p class="largo">Non ci sono ancora lezioni. <a href={via('/scrivi/')}>Scrivi la prima</a>.</p>)}
+    : <p class="largo">Non ci sono ancora lezioni.</p>)}
 </Base>

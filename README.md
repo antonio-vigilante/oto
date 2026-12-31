@@ -1,10 +1,10 @@
 # Oto
 
-Oto è un modello Astro per pubblicare lezioni da proiettare in classe e da usare a casa per studiare. Le lezioni si scrivono anche dal telefono, dalla pagina `/scrivi/` del sito stesso.
+Oto è un modello Astro per pubblicare lezioni da proiettare in classe e da usare a casa per studiare. Le lezioni si scrivono anche dal telefono, dalla pagina `/admin/` del sito stesso.
 
 [![Crea il tuo sito con Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/antonio-vigilante/oto)
 
-Il pulsante copia Oto nel tuo account GitHub e lo mette in rete con Netlify. Poi apri `/scrivi/` sul tuo sito: l'editor spiega come collegarsi. Non serve installare niente.
+Il pulsante copia Oto nel tuo account GitHub e lo mette in rete con Netlify. Poi apri `/admin/` sul tuo sito: l'editor spiega come collegarsi. Non serve installare niente.
 
 Un progetto di Antonio Vigilante, realizzato con Claude.
 
@@ -22,7 +22,7 @@ Sul computer: `npm install`, poi `npm run dev`. Serve Node 22.12 o successivo.
 
 ## Scrivere dal telefono
 
-Apri `/scrivi/` e tocca **GitHub**: la pagina spiega come creare un token limitato a quel solo repository. Si fa una volta per dispositivo. Dal menu del browser puoi aggiungere la pagina alla schermata Home.
+Apri `/admin/` e tocca **GitHub**: la pagina spiega come creare un token limitato a quel solo repository. Si fa una volta per dispositivo. Dal menu del browser puoi aggiungere la pagina alla schermata Home.
 
 Ciò che scrivi si salva da sé sul dispositivo. Con **Pubblica** la lezione, le sue immagini e le eventuali novità della bibliografia vanno su GitHub insieme, in un solo commit; il sito si aggiorna dopo un paio di minuti. Se la lezione è cambiata altrove nel frattempo, l'editor avvisa prima di sostituirla.
 
@@ -34,6 +34,10 @@ Il token resta nel browser. Usa l'editor solo su dispositivi tuoi, non sul compu
 
 La home mostra le lezioni su cui si sta lavorando. Si scelgono con «Mostra nella home», quando si crea o si modifica una lezione, oppure tutte insieme nella scheda **Sito** dell'editor; l'elenco sta in `home`, dentro `contenuti/sito.json`. Se non ne è scelta nessuna, la home mostra l'elenco completo.
 
+Il titolo del sito compare in grande nella home. In alto a sinistra, in ogni pagina, può esserci un nome diverso: si scrive in «Nome nell'intestazione», nella scheda **Sito**. Se manca, si legge il titolo.
+
+Accanto al titolo la home può mostrare un'immagine, per esempio la tua foto o quella della scuola, e il nome della scuola con un collegamento al suo sito. Si aggiungono nella scheda **Sito**.
+
 Il menu **Lezioni**, presente in ogni pagina, le raccoglie tutte per classe, disciplina e percorso. Classe e disciplina si indicano nel percorso: per stare insieme devono essere scritte esattamente allo stesso modo. Ogni percorso ha anche una pagina sua.
 
 ## Dove stanno le cose
@@ -42,7 +46,7 @@ Il menu **Lezioni**, presente in ogni pagina, le raccoglie tutte per classe, dis
 |---|---|
 | `contenuti/lezioni/*.md` | una lezione per file |
 | `contenuti/bibliografia.bib` | le opere, in BibTeX (va bene l'esportazione di Zotero) |
-| `contenuti/sito.json` | titolo, docente, lezioni in home, percorsi |
+| `contenuti/sito.json` | titolo, nome nell'intestazione, docente, scuola, immagine, lezioni in home, percorsi |
 | `public/immagini/` | le immagini |
 
 Intestazione di una lezione:
@@ -128,6 +132,12 @@ Rifai il test.
 ## In classe
 
 **Mostra in classe** apre la lezione a tutto schermo, una sezione alla volta. Si avanza con le frecce, con il telecomando o scorrendo col dito; Esc per uscire. Le mappe mentali partono chiuse e si aprono un ramo alla volta. L'indirizzo di una lezione seguito da `#in-classe` la apre già così.
+
+## In PDF
+
+**Salva in PDF**, in cima a ogni lezione, apre la finestra di stampa del browser: come destinazione scegli «Salva come PDF». Su iPhone si passa da «Condividi».
+
+I video diventano collegamenti e le mappe sono tutte aperte. I test escono vuoti, con le soluzioni in fondo su una pagina a parte, che puoi non distribuire. Nelle domande aperte compare ciò che lo studente ha scritto, oppure lo spazio per scrivere. Accanto ai collegamenti si legge l'indirizzo.
 
 ## Per chi mette mano al codice
 

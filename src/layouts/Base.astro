@@ -28,14 +28,14 @@ const ritorno = import.meta.env.PUBLIC_OTO_RITORNO; // solo per il sito di prese
         <a class="salta" href="#contenuto">Vai al contenuto</a>
         {ritorno && <p class="ritorno"><span class="largo">Questo è un sito d'esempio. <a href={ritorno}>Torna a Oto</a></span></p>}
         <header class="largo barra">
-          <a class="nome" href={via('/')}>{sito.titolo}</a>
+          <a class="nome" href={via('/')}>{(sito.intestazione || '').trim() || sito.titolo}</a>
           <nav aria-label="Sito"><button type="button" popovertarget="menu">Lezioni</button><a href={via('/bibliografia/')}>Bibliografia</a></nav>
         </header>
         <div id="menu" popover aria-label="Tutte le lezioni">
           <div class="largo"><div class="testa-menu"><p>Lezioni</p><button type="button" class="pulsante" popovertarget="menu" popovertargetaction="hide">Chiudi</button></div><Menu classe={classe} /></div>
         </div>
         <main id="contenuto"><slot /></main>
-        <footer class="pie"><div class="largo"><span>{sito.docente}</span><a href={via('/scrivi/')}>Scrivi</a></div></footer>
+        <footer class="pie" style={sito.docente ? undefined : 'border: 0'}><div class="largo"><span>{sito.docente}</span></div></footer>
       </>
     )}
   </body>

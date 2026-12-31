@@ -1,31 +1,16 @@
 ---
-import Base from '../layouts/Base.astro';
-import 'katex/dist/katex.min.css';
-import '../styles/scrivi.css';
-import { sito, via } from '../lib/contenuti.js';
-
-// Netlify e GitHub dicono da quale repository nasce il sito: così non bisogna scriverlo a mano
-const origine = process.env.REPOSITORY_URL || (process.env.GITHUB_REPOSITORY ? `https://github.com/${process.env.GITHUB_REPOSITORY}` : '');
-const repo = sito.repo || /github\.com[/:]([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/.exec(origine)?.[1] || '';
-const palestra = !!import.meta.env.PUBLIC_OTO_PALESTRA; // solo per il sito di presentazione di Oto
+// L'editor stava qui: il rinvio serve a chi ha ancora il vecchio indirizzo nei preferiti o sulla schermata Home
+import { via } from '../lib/contenuti.js';
+const editor = via('/admin/');
 ---
-<Base titolo="Scrivi con Oto" nudo>
-  <Fragment slot="testa">
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <link rel="manifest" href={via('/scrivi/app.webmanifest')} />
-  </Fragment>
-  <div id="editor" data-radice={via('/')} data-repo={repo} data-palestra={palestra ? '' : undefined}>
-    <header class="cima">
-      <p class="torna"><a href={via('/')} hidden>← Torna al sito</a><span class="marca">Oto</span></p>
-      <nav aria-label="Editor">
-        <button type="button" data-vai="lezioni">Lezioni</button>
-        <button type="button" data-vai="bibliografia">Bibliografia</button>
-        <button type="button" data-vai="sito">Sito</button>
-        {!palestra && <button type="button" data-vai="collega">GitHub</button>}
-      </nav>
-    </header>
-    <main></main>
-    <p class="messaggio" role="status" hidden></p>
-  </div>
-  <script src="../scripts/scrivi.js"></script>
-</Base>
+    <meta http-equiv="refresh" content={`0; url=${editor}`} />
+    <title>L'editor ha cambiato indirizzo</title>
+  </head>
+  <body><p>L'editor ora è qui: <a href={editor}>{editor}</a></p></body>
+</html>

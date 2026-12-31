@@ -2,6 +2,11 @@
   "titolo": "Le mie lezioni",
   "descrizione": "Materiali da usare in classe e da riprendere a casa.",
   "docente": "",
+  "intestazione": "",
+  "scuola": "",
+  "sitoScuola": "",
+  "immagine": "",
+  "immagineAlt": "",
   "repo": "",
   "home": [
     "benvenuto"

@@ -1,9 +1,11 @@
 import { attiva, ricorda } from './interattivi.js';
+import { stampa } from './stampa.js';
 
 const html = document.documentElement;
 const prosa = document.querySelector('.prosa');
 attiva(document.querySelector('.corpo'));
 ricorda(prosa);
+stampa(prosa, document.querySelector('.salva-pdf'));
 
 /* Una sezione per ogni titolo di secondo livello */
 let dia = null;

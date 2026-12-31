@@ -1,6 +1,6 @@
 # Oto
 
-Template Astro per siti didattici: lezioni da proiettare in classe e da studiare a casa, scritte anche dal telefono nell'editor `/scrivi/`. Interfaccia, testi, nomi nel codice e commit sono in italiano; chi usa il sito riceve il «tu».
+Template Astro per siti didattici: lezioni da proiettare in classe e da studiare a casa, scritte anche dal telefono nell'editor `/admin/`. Interfaccia, testi, nomi nel codice e commit sono in italiano; chi usa il sito riceve il «tu».
 
 Questo repository viene copiato per intero da ogni docente che crea un sito. Qui sta solo ciò che serve a lui: niente guida, sito del progetto o lezioni d'esempio, che vivono in `oto-sito`.
 
@@ -15,6 +15,7 @@ Questo repository viene copiato per intero da ogni docente che crea un sito. Qui
 - `src/lib/bib.js` legge e scrive BibTeX e compone le voci. `src/lib/mappe.js` disegna le mappe. `src/lib/lezione.js` legge e scrive il file di una lezione.
 - `src/lib/contenuti.js` raccoglie i contenuti alla costruzione del sito. Gli indirizzi interni passano da `via()`, altrimenti si rompono su GitHub Pages.
 - `src/scripts/scrivi.js` è l'editor, `src/lib/github.js` il dialogo con GitHub.
+- `src/scripts/stampa.js` prepara la lezione per la stampa e il PDF, che fa il browser. Un nuovo elemento interattivo deve avere una forma leggibile anche lì.
 - `src/scripts/interattivi.js` gestisce test, mappe e video, sul sito e nell'anteprima.
 
 ## Decisioni da rispettare

@@ -78,6 +78,7 @@
 .passi { padding-left: 1.3rem; max-width: 46rem; }
 .passi li { margin-bottom: 0.7rem; }
 .stretta { max-width: 46rem; }
+.immagine-home { display: block; max-width: min(100%, 14rem); max-height: 14rem; margin-bottom: 1rem; border-radius: 8px; background: #fff; }
 .percorso-mod { border: 0; border-left: 8px solid var(--c); padding: 0 0 0 1.1rem; margin: 0 0 1.75rem; min-width: 0; }
 .spunta small { display: block; color: var(--tenue); font-size: 0.95rem; line-height: 1.35; }
 #in-home .spunta { margin: 0; padding: 0.35rem 0; line-height: 1.35; }

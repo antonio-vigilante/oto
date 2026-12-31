@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import stileFormule from 'katex/dist/katex.min.css?url'; // solo nelle lezioni che ne contengono
-import { percorsi, via } from '../../lib/contenuti.js';
+import { percorsi, sito, via } from '../../lib/contenuti.js';
 export function getStaticPaths() {
   return percorsi.flatMap((p) => p.lezioni.map((l, i) => ({
     params: { id: l.id },
@@ -21,7 +21,8 @@ const { l, p, n, prima, dopo } = Astro.props;
         {l.obiettivi.length > 0 && (
           <div class="obiettivi"><h2>Alla fine saprai</h2><ul>{l.obiettivi.map((o) => <li>{o[0].toLowerCase() + o.slice(1)}</li>)}</ul></div>
         )}
-        <div class="azioni"><button type="button" class="pulsante proietta">Mostra in classe</button></div>
+        <div class="azioni"><button type="button" class="pulsante proietta">Mostra in classe</button><button type="button" class="pulsante salva-pdf">Salva in PDF</button></div>
+        <p class="stampa provenienza">{[sito.titolo, sito.docente, sito.scuola].filter(Boolean).join(', ')}<br /><span></span></p>
       </div>
     </header>
     <div class="largo corpo">

@@ -57,6 +57,8 @@ const st = {
   id: null,
 };
 const spazio = () => (st.conto ? st.conto.repo : 'prova') + '|';
+/** Indirizzo di un'immagine: anche di quelle non ancora pubblicate */
+const risolvi = (s) => st.immagini.get(s) || (/^(https?:|data:)/.test(s) ? s : radice.dataset.radice + (s.startsWith('/') ? s.slice(1) : 'immagini/' + s));
 const conserva = (k, v) => cassetto.metti(spazio() + k, v).catch(() => avvisa('Non riesco a salvare le modifiche su questo dispositivo: pubblica prima di chiudere la pagina.', true));
 const scorda = (k) => cassetto.togli(spazio() + k).catch(() => {});
 
@@ -338,7 +340,7 @@ const anteprimaTraPoco = () => { clearTimeout(timerAnt); timerAnt = setTimeout(a
 function anteprima() {
   const l = st.lezioni.get(st.id), p = $('#anteprima');
   if (!l || !p) return;
-  const r = rendi(l.testo, { bib: st.bib, approfondimenti: l.approfondimenti, risolvi: (s) => st.immagini.get(s) || (/^(https?:|data:)/.test(s) ? s : radice.dataset.radice + (s.startsWith('/') ? s.slice(1) : 'immagini/' + s)) });
+  const r = rendi(l.testo, { bib: st.bib, approfondimenti: l.approfondimenti, risolvi });
   const avviso = r.mancanti.length ? `<p class="avviso">Mancano in bibliografia: ${r.mancanti.map((k) => '@' + esc(k)).join(', ')}</p>` : '';
   p.innerHTML = r.html.trim() ? avviso + r.html + (r.opere.length ? `<section class="opere"><h2>Opere citate</h2><ul class="voci">${r.opere.map((o) => `<li id="rif-${esc(o.chiave)}"><span class="voce">${o.html}</span></li>`).join('')}</ul></section>` : '') : '<p class="aiuto">Qui vedrai la lezione come apparirà agli studenti.</p>';
 }
@@ -638,7 +640,14 @@ async function manda(...ids) {
     }
   }
   if (st.bibSporca) aggiungi(BIB, st.bibTesto);
-  if (st.sitoSporco && !soloBozze) aggiungi(SITO, JSON.stringify(st.sito, null, 2) + '\n');
+  if (st.sitoSporco && !soloBozze) {
+    aggiungi(SITO, JSON.stringify(st.sito, null, 2) + '\n');
+    const nome = st.sito.immagine, url = st.immagini.get(nome);
+    if (url && !immagini.has(nome)) {
+      immagini.add(nome);
+      scrivi.push({ path: `public/immagini/${nome}`, contents: url.slice(url.indexOf(',') + 1) });
+    }
+  }
   if (!scrivi.length) return avvisa('Non c\'è niente da pubblicare.');
   const messaggio = (soloBozze ? '[skip ci] ' : '') + (lezioni.length > 1 ? `Lezioni: ${lezioni.map((l) => l.titolo).join(', ')}` : lezioni.length ? `Lezione: ${lezioni[0].titolo}` : st.bibSporca ? 'Bibliografia' : 'Impostazioni del sito');
   occupa(true);
@@ -657,7 +666,8 @@ async function manda(...ids) {
       else segnaSporca(l.id);
     }
     if (testi[BIB]) { st.bibSporca = false; scorda('bib'); }
-    if (testi[SITO]) { st.sitoSporco = false; scorda('sito'); }
+    // come per le lezioni: ciò che è cambiato durante l'invio resta da pubblicare
+    if (testi[SITO]) { if (JSON.stringify(st.sito, null, 2) + '\n' === testi[SITO]) { st.sitoSporco = false; scorda('sito'); } else toccaSito(); }
     immagini.forEach((n) => scorda('img:' + n)); // restano in memoria per l'anteprima finché la pagina è aperta
     if (!st.id && lezioni.length) vediLezioni();
     avvisa(esito(lezioni, soloBozze, testi));
@@ -755,12 +765,35 @@ async function modificaVoce(chiave) {
 }
 
 /* ---------- Sito e percorsi ---------- */
+async function immagineHome() {
+  const s = st.sito;
+  const d = await finestra('Immagine della home', `${campo('File', 'file', '', 'type="file" accept="image/*" required')}${campo('Descrizione', 'alt', '', 'required', 'Per chi non può vederla. Per esempio: La facciata della scuola.')}`);
+  if (!d || !d.get('file')?.size) return;
+  let img;
+  try { img = await riduci(d.get('file')); } catch { return avvisa('Non riesco a leggere questa immagine. Prova con un file JPG o PNG.', true); }
+  scartaImmagineHome();
+  s.immagine = `home-${Date.now().toString(36)}.${img.est}`;
+  s.immagineAlt = d.get('alt').trim();
+  st.immagini.set(s.immagine, img.url);
+  conserva('img:' + s.immagine, img.url);
+  toccaSito();
+  vediSito();
+}
+/** Toglie da questo dispositivo l'immagine non ancora pubblicata, se c'è */
+function scartaImmagineHome() {
+  if (st.immagini.delete(st.sito.immagine)) scorda('img:' + st.sito.immagine);
+  st.sito.immagine = st.sito.immagineAlt = '';
+}
 function vediSito() {
   const s = st.sito;
   const tocca = toccaSito;
   const gia = (k) => [...new Set(s.percorsi.map((p) => p[k]).filter(Boolean))].map((x) => `<option value="${esc(x)}">`).join('');
   vista.innerHTML = `${avvisoProva()}<div class="testa-vista"><h1>Sito</h1><button type="button" class="pulsante" id="pubblica">Pubblica</button></div><div class="stretta">
-    ${campo('Titolo', 'titolo', s.titolo, '', 'Il nome del sito. Compare in grande nella home e in alto in ogni pagina.')}${area('Sottotitolo', 'descrizione', s.descrizione, 2, '', 'Compare sotto il titolo, nella home. Per esempio: Sito di Antonio Vigilante.')}${campo('Docente', 'docente', s.docente, '', 'Compare in fondo a ogni pagina. Puoi lasciarlo vuoto.')}
+    ${campo('Titolo', 'titolo', s.titolo, '', 'Compare in grande nella home e nella scheda del browser.')}${area('Sottotitolo', 'descrizione', s.descrizione, 2, '', 'Compare sotto il titolo, nella home. Per esempio: Sito di Antonio Vigilante.')}${campo('Docente', 'docente', s.docente, '', 'Compare in fondo a ogni pagina. Puoi lasciarlo vuoto.')}${campo('Nome nell\'intestazione', 'intestazione', s.intestazione || '', '', 'Compare in alto a sinistra in ogni pagina: per esempio il tuo nome, o un titolo più breve. Se lo lasci vuoto, si legge il titolo.')}
+    <h2>Immagine e scuola</h2><p class="aiuto">Compaiono nella home, a destra del titolo; sul telefono, sotto. Puoi lasciare tutto vuoto.</p>
+    ${s.immagine ? `<img class="immagine-home" src="${esc(risolvi(s.immagine))}" alt="${esc(s.immagineAlt || '')}">${campo('Descrizione dell\'immagine', 'immagineAlt', s.immagineAlt || '', '', 'Per chi non può vederla.')}` : ''}
+    <p><button type="button" class="secondario" id="immagine-home">${s.immagine ? 'Cambia immagine' : 'Aggiungi un\'immagine'}</button>${s.immagine ? ' <button type="button" class="secondario pericolo" id="togli-immagine">Togli</button>' : ''}</p>
+    ${campo('Scuola', 'scuola', s.scuola || '', '', 'Per esempio: Liceo Statale Maria Montessori, Roma.')}${campo('Sito della scuola', 'sitoScuola', s.sitoScuola || '', 'inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://"', 'Facoltativo: il nome della scuola diventa un collegamento.')}
     <h2>In home</h2><p class="aiuto">Le lezioni su cui stai lavorando con le classi. Le altre restano nel menu «Lezioni».</p>
     <div id="in-home">${s.percorsi.map((p) => [...st.lezioni.values()].filter((l) => l.percorso === p.id).sort((a, b) => a.ordine - b.ordine).map((l) =>
       `<label class="spunta"><input type="checkbox" value="${esc(l.id)}" ${s.home.includes(l.id) ? 'checked' : ''}><span>${esc(l.titolo)}<small>${esc([p.titolo, p.classe].filter(Boolean).join(', '))}${l.bozza ? ', bozza' : ''}</small></span></label>`).join('')).join('')}</div>
@@ -772,6 +805,8 @@ function vediSito() {
       <button type="button" class="secondario" data-su ${i ? '' : 'disabled'}>Sposta in alto</button> <button type="button" class="secondario pericolo" data-via>Togli</button></fieldset>`).join('')}
     <button type="button" class="secondario" id="altro">Aggiungi un percorso</button></div>`;
   $('#pubblica').onclick = () => manda();
+  $('#immagine-home').onclick = immagineHome;
+  if (s.immagine) $('#togli-immagine').onclick = () => { scartaImmagineHome(); tocca(); vediSito(); };
   $('.stretta').oninput = (e) => {
     if (e.target.closest('#in-home')) return mettiInHome(e.target.value, e.target.checked);
     const f = e.target.closest('[data-i]');
