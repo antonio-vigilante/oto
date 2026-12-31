@@ -11,6 +11,7 @@ Questo repository viene copiato per intero da ogni docente che crea un sito. Qui
 ## Come è fatto
 
 - `src/lib/rendi.js` trasforma il testo in HTML. Lo usano sia il sito sia l'anteprima dell'editor, quindi deve funzionare anche nel browser: niente moduli di Node.
+- `src/lib/formule.js` riconosce le formule in LaTeX e le compone con KaTeX. Il suo foglio di stile si carica solo nell'editor e nelle lezioni che ne contengono.
 - `src/lib/bib.js` legge e scrive BibTeX e compone le voci. `src/lib/mappe.js` disegna le mappe. `src/lib/lezione.js` legge e scrive il file di una lezione.
 - `src/lib/contenuti.js` raccoglie i contenuti alla costruzione del sito. Gli indirizzi interni passano da `via()`, altrimenti si rompono su GitHub Pages.
 - `src/scripts/scrivi.js` è l'editor, `src/lib/github.js` il dialogo con GitHub.
@@ -24,6 +25,7 @@ Questo repository viene copiato per intero da ogni docente che crea un sito. Qui
 - Il token sta solo nel browser e va soltanto ad api.github.com. `html: false` in markdown-it protegge anche lui: non attivarlo.
 - I video si caricano da YouTube solo quando vengono avviati, perché gli studenti sono spesso minorenni.
 - Niente servizi esterni, tracciamento o font da altri siti.
+- Un `$` dopo una cifra o una lettera è un prezzo, non una formula: le lezioni già scritte non devono cambiare.
 - I colori sono evidenziatori: campi pieni con testo scuro. Atkinson Hyperlegible per la voce dell'insegnante, Literata per gli autori citati.
 - Il formato dei file in `contenuti/` è già in uso sui siti dei docenti: se cambia, i file vecchi devono continuare a funzionare.
 

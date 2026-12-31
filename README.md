@@ -82,6 +82,8 @@ Il testo è Markdown. Ogni titolo `##` apre una nuova schermata nella vista per 
 
 **Video.** L'indirizzo di YouTube da solo su una riga, oppure `[Titolo](https://youtu.be/…)`. Il video si carica da YouTube solo quando lo si avvia.
 
+**Formule.** In LaTeX: `$\frac{a+b}{2}$` dentro la frase, `$$\frac{a+b}{2}$$` su una riga a sé. L'editor le compone con i pulsanti. Fra due cifre la virgola è decimale; oltre ai comandi di LaTeX ci sono `\sen`, `\arcsen`, `\mcm` e `\MCD`. Il dollaro di apertura non può seguire una lettera o una cifra: così `5$` resta un prezzo. Nelle mappe concettuali le formule non funzionano.
+
 **Mappa mentale.** Una voce per riga; due spazi in più la mettono un livello sotto:
 
 ````
@@ -133,4 +135,4 @@ Rifai il test.
 
 `src/lib/rendi.js` trasforma il testo in HTML ed è lo stesso per il sito e per l'anteprima dell'editor. I colori dei percorsi stanno all'inizio di `src/styles/sito.css`. `npm test` esegue le prove.
 
-Licenza GPL 3 o successiva per il codice; le lezioni sono tue. I caratteri Atkinson Hyperlegible Next e Literata hanno licenza SIL Open Font.
+Licenza GPL 3 o successiva per il codice; le lezioni sono tue. I caratteri Atkinson Hyperlegible Next e Literata hanno licenza SIL Open Font. Le formule sono composte da KaTeX, con licenza MIT.

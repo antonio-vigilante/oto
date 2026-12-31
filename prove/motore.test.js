@@ -63,3 +63,24 @@ test('approfondimenti: in fondo, prima delle note', () => {
   assert.deepEqual(citati, []);
   assert.doesNotMatch(r('A').html, /approfondimenti/);
 });
+test('formule', () => {
+  const n = (s) => (r(s).html.match(/class="katex"/g) || []).length;
+  assert.equal(n('Se $a^2 + b^2 = c^2$, allora $c > 0$.'), 2);
+  assert.match(r('$$\n\\begin{cases} x = 1 \\\\\n- y = 2 \\end{cases}\n$$').html, /<div class="formula scorri"[^>]*><span class="katex-display">/);
+  assert.equal(n('Prima\n$$x\n= 1$$\ndopo'), 1);
+  assert.match(r('- voce\n\n  $$x$$').html, /<li>.*formula scorri.*<\/li>/s);
+  assert.equal(n('```test\n? Quanto fa $2^3$?\n+ $8$\n- $6$\n! $2 \\cdot 2 \\cdot 2$\n```'), 4);
+  assert.equal(n('$x_1 * y_1$ e $x_2 * y_2$'), 2);
+  assert.equal(n('| a |\n|---|\n| $x$ |'), 1);
+  // i prezzi e il codice restano come sono
+  for (const s of ['Costa 5$, poi 3$.', 'Da $5 a $10', 'tra $5-$10', 'US$5 o A$6', 'un $ solo', '$$', '\\$x\\$', '`$x$`', 'da 5$ a 10$']) assert.equal(n(s), 0, s);
+  // la virgola decimale non lascia spazio
+  assert.match(r('$3,14$').html, /<mn>3,14<\/mn>/);
+  assert.doesNotMatch(r('$(1, 2)$').html, /<mn>1,2</);
+  assert.doesNotMatch(r('$\\sen x + \\MCD(a, b)$').html, /formula-errata/);
+  assert.match(r('$\\frac{<b>$').html, /formula-errata[^>]*>\\frac\{&lt;b&gt;</);
+  assert.doesNotMatch(r('$\\href{javascript:alert(1)}{x}$').html, /href="javascript/);
+  const t = r('## Il caso $x^2$').indice[0];
+  assert.equal(t.id, 'il-caso-x-2');
+  assert.match(t.html, /^Il caso <span class="katex"/);
+});

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import stileFormule from 'katex/dist/katex.min.css?url'; // solo nelle lezioni che ne contengono
 import { percorsi, via } from '../../lib/contenuti.js';
 export function getStaticPaths() {
   return percorsi.flatMap((p) => p.lezioni.map((l, i) => ({
@@ -10,6 +11,7 @@ export function getStaticPaths() {
 const { l, p, n, prima, dopo } = Astro.props;
 ---
 <Base titolo={l.titolo} descrizione={l.sommario || undefined} classe={p.classe || ''}>
+  {l.html.includes('class="katex') && <link slot="testa" rel="stylesheet" href={stileFormule} />}
   <article data-colore={p.colore}>
     <header class="testata">
       <div class="largo">
@@ -24,7 +26,7 @@ const { l, p, n, prima, dopo } = Astro.props;
     </header>
     <div class="largo corpo">
       {l.indice.length > 1 ? (
-        <details class="indice"><summary>In questa lezione</summary><ol>{l.indice.map((v) => <li><a href={`#${v.id}`}>{v.testo}</a></li>)}</ol></details>
+        <details class="indice"><summary>In questa lezione</summary><ol>{l.indice.map((v) => <li><a href={`#${v.id}`} set:html={v.html} /></li>)}</ol></details>
       ) : <span></span>}
       <div class="prosa">
         <Fragment set:html={l.html} />

@@ -163,6 +163,12 @@ cite { font-style: italic; }
 .riquadro.attivita, .riquadro.classe { background: color-mix(in srgb, var(--c) 28%, var(--carta)); }
 .prosa .riquadro.attivita .etichetta, .prosa .riquadro.classe .etichetta { color: inherit; }
 
+/* Formule */
+.formula { margin: 1.25rem 0; padding: 0.5rem 0; overflow-y: hidden; }
+.formula .katex-display { margin: 0; }
+.formula .katex-display > .katex { width: max-content; min-width: 100%; }
+.prosa .formula-errata { color: var(--errato); overflow-wrap: anywhere; }
+
 /* Mappe */
 .mappa { container-type: inline-size; }
 .mappa figcaption { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }

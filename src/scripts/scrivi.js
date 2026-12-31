@@ -4,6 +4,7 @@ import { rendi, slug, youtube } from '../lib/rendi.js';
 import { archivio, esc, formatta, leggiBib, proponiChiave, scriviVoce } from '../lib/bib.js';
 import { COLORI, leggiLezione, scriviLezione } from '../lib/lezione.js';
 import { BIB, CARTELLA, SITO, base64, carica, impronta, provaScrittura, pubblica } from '../lib/github.js';
+import { FORMULA, formula } from '../lib/formule.js';
 import { attiva } from './interattivi.js';
 
 const radice = document.getElementById('editor');
@@ -220,7 +221,7 @@ document.addEventListener('visibilitychange', () => document.hidden && salvaAdes
 const STRUMENTI = [
   ['Titolo', () => riga('## ')], ['<b>G</b>', () => avvolgi('**'), 'Grassetto'], ['<i>C</i>', () => avvolgi('*'), 'Corsivo'], ['Evidenzia', () => avvolgi('==')],
   ['Fonte @', fonte], ['Citazione', citazione], ['Immagine', immagine], ['Video', video],
-  ['Mappa mentale', () => mappa('mappa')], ['Mappa concettuale', () => mappa('concetti')], ['Test', domanda], ['Riquadro', riquadro], ['Elenco', () => riga('- ')],
+  ['Mappa mentale', () => mappa('mappa')], ['Mappa concettuale', () => mappa('concetti')], ['Formula', scriviFormula], ['Test', domanda], ['Riquadro', riquadro], ['Elenco', () => riga('- ')],
 ];
 
 function apriLezione(id) {
@@ -482,6 +483,80 @@ async function mappa(tipo) {
     },
   });
   if (d) blocco(`\`\`\`${tipo}${d.get('titolo').trim() ? ' ' + d.get('titolo').trim() : ''}\n${d.get('testo').replace(/`{3,}/g, '').trimEnd()}\n\`\`\``);
+}
+/* Formule. Il punto «|» è dove va il cursore, o ciò che era selezionato; le graffe vuote sono caselle da riempire */
+const SIMBOLI = {
+  'Di uso comune': [['Frazione', '\\frac{|}{}'], ['Potenza', '^{|}', 'x^{n}'], ['Indice in basso', '_{|}', 'x_{n}'], ['Radice quadrata', '\\sqrt{|}'], ['Radice con indice', '\\sqrt[3]{|}'], ['Parentesi che si adattano', '\\left(|\\right)', '\\left(x\\right)'],
+    ['Per', '\\cdot '], ['Per, con la croce', '\\times '], ['Diviso', '\\div '], ['Più o meno', '\\pm '], ['Diverso', '\\neq '], ['Minore o uguale', '\\leq '], ['Maggiore o uguale', '\\geq '], ['Circa uguale', '\\approx '], ['Pi greco', '\\pi '], ['Infinito', '\\infty '], ['Valore assoluto', '\\left\\lvert |\\right\\rvert ', '\\lvert x\\rvert'], ['Gradi', '^\\circ ', '90^\\circ']],
+  'Algebra e analisi': [['Sistema', '\\begin{cases} | \\\\ {} \\end{cases}', '\\begin{cases}a\\\\b\\end{cases}'], ['Matrice', '\\begin{pmatrix} | & {} \\\\ {} & {} \\end{pmatrix}', '\\left(\\begin{smallmatrix}a&b\\\\c&d\\end{smallmatrix}\\right)'], ['Seno', '\\sen '], ['Coseno', '\\cos '], ['Tangente', '\\tan '], ['Logaritmo', '\\log_{|}', '\\log_{a}'],
+    ['Limite', '\\lim_{x \\to |}', '\\lim_{x\\to a}'], ['Sommatoria', '\\sum_{|}^{}', '\\sum_{i}^{n}'], ['Integrale', '\\int_{|}^{}', '\\int_{a}^{b}'], ['Derivata parziale', '\\partial ']],
+  'Insiemi, logica, geometria': [['Appartiene', '\\in '], ['Non appartiene', '\\notin '], ['Sottoinsieme', '\\subseteq '], ['Unione', '\\cup '], ['Intersezione', '\\cap '], ['Insieme vuoto', '\\emptyset '], ['Numeri naturali', '\\mathbb{N} '], ['Numeri interi', '\\mathbb{Z} '], ['Numeri razionali', '\\mathbb{Q} '], ['Numeri reali', '\\mathbb{R} '],
+    ['Per ogni', '\\forall '], ['Esiste', '\\exists '], ['Implica', '\\Rightarrow '], ['Se e solo se', '\\Leftrightarrow '], ['Vettore', '\\vec{|}', '\\vec{v}'], ['Segmento', '\\overline{|}', '\\overline{AB}'], ['Angolo', '\\widehat{|}', '\\widehat{ABC}'], ['Perpendicolare', '\\perp '], ['Parallelo', '\\parallel ']],
+  'Lettere greche': ['alpha', 'beta', 'gamma', 'delta', 'varepsilon', 'theta', 'lambda', 'mu', 'rho', 'sigma', 'varphi', 'omega', 'Delta', 'Sigma', 'Omega'].map((n) => [n.replace('var', ''), `\\${n} `]),
+};
+const CASELLA = /(?<=[\w^\]}]|(?:\\\\|&) ){}/g; // «{}» all'inizio non è una casella: serve a scrivere gli isotopi
+async function scriviFormula() {
+  const { value, selectionStart: a, selectionEnd: b } = area_;
+  // se il cursore è dentro una formula, si modifica quella
+  const gia = [...value.matchAll(new RegExp(FORMULA, 'gu'))].find((m) => m.index < b && m.index + m[0].length > a && m.index <= a && m.index + m[0].length >= b);
+  const aSe = gia ? gia[1] !== undefined : !value.slice(value.lastIndexOf('\n', a - 1) + 1, a).trim() && !/^[^\n]*\S/.test(value.slice(b));
+  const pulsanti = Object.entries(SIMBOLI).map(([g, voci], i) => `<details class="simboli" ${i ? '' : 'open'}><summary>${g}</summary><div>${voci.map(([n, t, v]) =>
+    `<button type="button" data-t="${esc(t)}" aria-label="${esc(n)}" title="${esc(n)}">${formula(v || t.replace('|', 'x').replaceAll('{}', '{y}')).html}</button>`).join('')}</div></details>`).join('');
+  const d = await finestra(gia ? 'Modifica la formula' : 'Formula', `<div class="prosa vista-formula" data-ant aria-live="polite"></div>
+    ${area('Formula', 'tex', gia ? (gia[1] ?? gia[2]).trim() : value.slice(a, b), 2, 'required autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"', 'Scrivi numeri, lettere e segni dalla tastiera; per il resto usa i pulsanti. Se conosci LaTeX, puoi scriverlo qui.')}
+    <p><button type="button" class="secondario" data-avanti>Vai alla casella vuota</button></p>${pulsanti}
+    <fieldset class="gruppo"><legend>Dove va</legend><label class="spunta"><input type="radio" name="f" value="riga" ${aSe ? '' : 'checked'}><span>Dentro la frase</span></label>
+    <label class="spunta"><input type="radio" name="f" value="se" ${aSe ? 'checked' : ''}><span>Su una riga a sé, al centro</span></label></fieldset>`, {
+    conferma: gia ? 'Salva' : 'Inserisci',
+    apri: (f) => {
+      const t = $('[name=tex]', f), ant = $('[data-ant]', f), avanti = $('[data-avanti]', f);
+      const caselle = () => [...t.value.matchAll(CASELLA)].map((m) => m.index + 1);
+      const vedi = () => {
+        const r = formula(t.value.replace(CASELLA, '{\\square}'), true);
+        ant.innerHTML = !t.value.trim() ? '<p class="aiuto">Qui vedrai la formula.</p>' : r.errore ? '<p class="aiuto">La formula non è ancora completa, oppure contiene un errore.</p>' : `<div class="formula scorri" tabindex="0">${r.html}</div>`;
+        avanti.disabled = !caselle().length;
+      };
+      t.oninput = vedi;
+      avanti.onclick = () => {
+        const c = caselle(), p = c.find((x) => x > t.selectionStart) ?? c[0];
+        t.focus();
+        t.setSelectionRange(p, p);
+      };
+      $$('.simboli button', f).forEach((k) => {
+        k.onpointerdown = (e) => { if (e.pointerType === 'mouse') e.preventDefault(); };
+        k.onclick = () => {
+          const [i, j] = [t.selectionStart, t.selectionEnd], dentro = t.value.slice(i, j), [prima, dopo] = k.dataset.t.split('|');
+          t.setRangeText(dopo === undefined ? prima : prima + dentro + dopo, i, j, 'end');
+          t.focus();
+          if (dopo !== undefined) {
+            const p = i + prima.length + dentro.length, vuota = dentro && dopo.indexOf('{}');
+            const q = dentro && vuota >= 0 ? p + vuota + 1 : p;
+            t.setSelectionRange(q, q);
+          }
+          vedi();
+        };
+      });
+      vedi();
+      t.focus();
+    },
+  });
+  // un dollaro chiuderebbe la formula, una riga vuota la spezzerebbe
+  const tex = d?.get('tex').replace(/\\?\$/g, '').replace(/\n\s*\n/g, '\n').trim();
+  if (!tex) return;
+  if (formula(tex).errore) avvisa('La formula contiene un errore: nel testo la vedrai in rosso. Per correggerla, tocca un punto della formula e poi «Formula».', true);
+  const inRiga = `$${tex.replace(/\s*\n\s*/g, ' ')}$`;
+  if (gia) {
+    const da = gia.index, fino = da + gia[0].length;
+    if (d.get('f') === 'riga') return inserisci(inRiga, da, fino);
+    if (gia[1] !== undefined) return inserisci(`$$${tex}$$`, da, fino);
+    const prima = value.slice(0, da).trimEnd(), dopo = value.slice(fino).trimStart();
+    return inserisci(`${prima ? '\n\n' : ''}$$${tex}$$\n${dopo ? '\n' : ''}`, prima.length, value.length - dopo.length);
+  }
+  if (d.get('f') === 'se') {
+    if (a !== b) inserisci('', a, b);
+    return blocco(`$$${tex}$$`);
+  }
+  inserisci((/[\p{L}\d$]$/u.test(value.slice(0, a)) ? ' ' : '') + inRiga + (/^[\p{L}\d$]/u.test(value.slice(b)) ? ' ' : ''), a, b);
 }
 async function domanda() {
   const rigaR = '<div class="risposta"><input type="checkbox" aria-label="È giusta"><input type="text" aria-label="Risposta" autocomplete="off"></div>';

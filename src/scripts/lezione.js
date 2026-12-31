@@ -47,13 +47,19 @@ const vuota = (d) => [...d.children].every((n) => n.matches('.riquadro.casa'));
 const diapo = [testata, ...[...prosa.querySelectorAll('.dia')].filter((d) => !vuota(d))];
 let ora = 0;
 
+// di una formula si legge il codice: il suo HTML contiene il testo più volte
+function titolo(d) {
+  const h = d.querySelector('h1, h2')?.cloneNode(true);
+  h?.querySelectorAll('.katex').forEach((k) => k.replaceWith(k.querySelector('annotation')?.textContent || ''));
+  return h?.textContent || '';
+}
 function mostra(i) {
   ora = Math.max(0, Math.min(i, diapo.length - 1));
   diapo.forEach((d, k) => d.classList.toggle('ora', k === ora));
   diapo[ora].scrollTop = 0;
   prima.disabled = ora === 0;
   dopo.disabled = ora === diapo.length - 1;
-  scritta.textContent = `${ora + 1} di ${diapo.length} · ${diapo[ora].querySelector('h1, h2')?.textContent || ''}`;
+  scritta.textContent = `${ora + 1} di ${diapo.length} · ${titolo(diapo[ora])}`;
   regia.style.setProperty('--quanto', `${((ora + 1) / diapo.length) * 100}%`);
 }
 function entra() {

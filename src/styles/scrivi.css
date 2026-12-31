@@ -85,3 +85,13 @@
 .voce-appro > button:first-child { flex: 1; min-width: 0; }
 #editor .voce-appro .secondario { flex: none; width: 2.9rem; padding: 0; text-align: center; border: 1.5px solid var(--riga); }
 .scheda-lezione + .scheda-lezione { border-top: 0; margin-top: -0.5rem; }
+.vista-formula { min-height: 5.5rem; display: grid; align-content: center; margin-bottom: 1rem; padding: 0.5rem 0.8rem; border-radius: 8px; background: var(--velo); }
+.vista-formula > * { margin: 0; min-width: 0; }
+.simboli { border-top: 1px solid var(--riga); }
+.simboli summary { padding: 0.7rem 0; font-weight: 650; cursor: pointer; }
+.simboli > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr)); gap: 0.4rem; padding-bottom: 0.9rem; }
+.simboli button { min-height: 3.1rem; padding: 0.2rem; border: 0; border-radius: 8px; background: var(--velo); overflow: hidden; }
+.simboli button:hover { background: var(--riga); }
+.simboli .katex { font-size: 1em; pointer-events: none; }
+.simboli + .gruppo { margin-top: 1rem; }
+.secondario:disabled { opacity: 0.5; cursor: default; }

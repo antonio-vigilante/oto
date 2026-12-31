@@ -5,6 +5,7 @@ import evidenzia from 'markdown-it-mark';
 import note from 'markdown-it-footnote';
 import contenitore from 'markdown-it-container';
 import { esc, firma, formatta } from './bib.js';
+import { formula, formule } from './formule.js';
 import { mappaMentale, mappaConcettuale } from './mappe.js';
 
 export const slug = (s) =>
@@ -148,11 +149,11 @@ function blocchi(md) {
   md.renderer.rules.table_close = () => '</table></div>\n';
 
   md.renderer.rules.heading_open = (t, i, _o, env) => {
-    const testo = t[i + 1].children.filter((c) => c.type === 'text' || c.type === 'code_inline').map((c) => c.content).join('');
+    const testo = t[i + 1].children.filter((c) => ['text', 'code_inline', 'formula'].includes(c.type)).map((c) => c.content).join('');
     let id = slug(testo);
     for (let n = 2; env.ancore.has(id); n++) id = `${slug(testo)}-${n}`;
     env.ancore.add(id);
-    if (t[i].tag === 'h2') env.indice.push({ id, testo });
+    if (t[i].tag === 'h2') env.indice.push({ id, testo, html: t[i + 1].children.map((c) => (c.type === 'formula' ? formula(c.content).html : ['text', 'code_inline'].includes(c.type) ? esc(c.content) : '')).join('') });
     return `<${t[i].tag} id="${id}">`;
   };
 }
@@ -213,7 +214,7 @@ function test(testo, titolo, env, md) {
 /* ---------- Montaggio ---------- */
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false });
 md.linkify.set({ fuzzyEmail: false, fuzzyLink: false });
-md.use(evidenzia).use(note).use(citazioni).use(blocchi).use(riquadri);
+md.use(formule).use(evidenzia).use(note).use(citazioni).use(blocchi).use(riquadri);
 md.renderer.rules.footnote_block_open = () => '<section class="note"><h2>Note</h2><ol>\n';
 
 const recinto = md.renderer.rules.fence;
@@ -245,7 +246,7 @@ function perApprofondire(elenco, env) {
     return `<li><span class="che"><a href="${esc(url)}" rel="noopener">${esc(titolo || sito || url)}</a>${titolo && sito ? ` <small>${esc(sito)}</small>` : ''}</span>${n}</li>`;
   }).join('');
   if (!voci) return '';
-  env.indice.push({ id: 'per-approfondire', testo: 'Per approfondire' });
+  env.indice.push({ id: 'per-approfondire', testo: 'Per approfondire', html: 'Per approfondire' });
   return `<section class="approfondimenti"><h2 id="per-approfondire">Per approfondire</h2><ul>${voci}</ul></section>\n`;
 }
 
