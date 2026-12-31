@@ -220,7 +220,7 @@ function apriLezione(id) {
   const colore = st.sito.percorsi.find((p) => p.id === l.percorso)?.colore || 'giallo';
   vista.innerHTML = `<div data-colore="${esc(colore)}" id="lavoro">
     <div class="testa-vista"><h1>${esc(l.titolo)}</h1></div>
-    <details class="scheda-lezione"><summary>Titolo, percorso, home</summary><div>
+    <details class="scheda-lezione"><summary>Impostazioni della lezione</summary><div>
       ${campo('Titolo', 'titolo', l.titolo)}
       <div class="due">${sceltaPercorso(l.percorso)}${campo('Posizione nel percorso', 'ordine', l.ordine, 'type="number" inputmode="numeric" min="0"')}${campo('Data', 'data', l.data, 'type="date"')}</div>
       ${area('Sommario', 'sommario', l.sommario, 3)}
@@ -675,7 +675,7 @@ function vediSito() {
   const tocca = toccaSito;
   const gia = (k) => [...new Set(s.percorsi.map((p) => p[k]).filter(Boolean))].map((x) => `<option value="${esc(x)}">`).join('');
   vista.innerHTML = `${avvisoProva()}<div class="testa-vista"><h1>Sito</h1><button type="button" class="pulsante" id="pubblica">Pubblica</button></div><div class="stretta">
-    ${campo('Titolo', 'titolo', s.titolo)}${area('Descrizione', 'descrizione', s.descrizione, 2)}${campo('Docente', 'docente', s.docente)}
+    ${campo('Titolo', 'titolo', s.titolo, '', 'Il nome del sito. Compare in grande nella home e in alto in ogni pagina.')}${area('Sottotitolo', 'descrizione', s.descrizione, 2, '', 'Compare sotto il titolo, nella home. Per esempio: Sito di Antonio Vigilante.')}${campo('Docente', 'docente', s.docente, '', 'Compare in fondo a ogni pagina. Puoi lasciarlo vuoto.')}
     <h2>In home</h2><p class="aiuto">Le lezioni su cui stai lavorando con le classi. Le altre restano nel menu «Lezioni».</p>
     <div id="in-home">${s.percorsi.map((p) => [...st.lezioni.values()].filter((l) => l.percorso === p.id).sort((a, b) => a.ordine - b.ordine).map((l) =>
       `<label class="spunta"><input type="checkbox" value="${esc(l.id)}" ${s.home.includes(l.id) ? 'checked' : ''}><span>${esc(l.titolo)}<small>${esc([p.titolo, p.classe].filter(Boolean).join(', '))}${l.bozza ? ', bozza' : ''}</small></span></label>`).join('')).join('')}</div>
