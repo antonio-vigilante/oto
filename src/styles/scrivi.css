@@ -3,7 +3,10 @@
 .cima { border-bottom: 1px solid var(--riga); }
 .cima nav { display: flex; overflow-x: auto; width: min(100% - 1rem, 81rem); margin-inline: auto; scrollbar-width: none; }
 .cima button { flex: none; min-height: 3.25rem; padding: 0 0.75rem; border: 0; background: none; border-bottom: 4px solid transparent; }
-.marca { margin-left: auto; align-self: center; padding: 0 0.5rem; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.03em; }
+.torna { display: flex; align-items: center; justify-content: space-between; width: min(100% - 2rem, 80rem); margin: 0 auto; }
+.torna a { padding: 0.55rem 0; text-decoration: none; }
+.torna a:hover { text-decoration: underline; }
+.marca { margin-left: auto; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.03em; }
 .cima button[aria-current] { font-weight: 700; border-color: var(--c); }
 #editor h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); margin: 1.75rem 0 1.25rem; }
 #editor h2:not(.prosa *) { font-size: 1.3rem; margin: 2rem 0 0.5rem; }

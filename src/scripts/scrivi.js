@@ -142,6 +142,15 @@ function vai(nome) {
   viste[nome]();
   scrollTo(0, 0);
 }
+const torna = $('.torna a');
+torna.hidden = self !== top; // nella palestra l'editor sta dentro un'altra pagina
+// uscendo, il browser interrompe i salvataggi in corso: prima si finisce, poi si va (al più dopo due secondi)
+torna.onclick = async (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  await Promise.race([salvaAdesso(), new Promise((ok) => setTimeout(ok, 2000))]);
+  location.href = torna.href;
+};
 $('.cima').addEventListener('click', (e) => { const n = e.target.dataset.vai; if (n) vai(n); });
 const avvisoProva = () => st.conto ? '' : palestra ? `<p class="avviso-prova">Questa è una palestra: prova tutto, non puoi rompere niente. Ciò che scrivi resta solo in questo browser. <button type="button" data-daccapo>Ricomincia da capo</button></p>` : `<p class="avviso-prova">Stai provando l'editor: ciò che scrivi resta su questo dispositivo. Per pubblicare, <button type="button" data-collega>collega GitHub</button>.</p>`;
 vista.addEventListener('click', async (e) => {
@@ -199,11 +208,12 @@ function segnaSporca(id) {
   const l = st.lezioni.get(id);
   if (!l) return;
   l.sporca = true;
-  conserva('lez:' + id, { lezione: { ...l }, oid: st.oid[CARTELLA + id + '.md'] });
+  return conserva('lez:' + id, { lezione: { ...l }, oid: st.oid[CARTELLA + id + '.md'] });
 }
 let timer = null, daSalvare = null;
 function salvaTraPoco(id) { daSalvare = id; clearTimeout(timer); timer = setTimeout(salvaAdesso, 500); }
-function salvaAdesso() { clearTimeout(timer); if (daSalvare) segnaSporca(daSalvare); daSalvare = null; }
+let ultimo; // l'ultimo salvataggio avviato
+function salvaAdesso() { clearTimeout(timer); if (daSalvare) ultimo = segnaSporca(daSalvare); daSalvare = null; return ultimo; }
 addEventListener('pagehide', salvaAdesso);
 document.addEventListener('visibilitychange', () => document.hidden && salvaAdesso());
 

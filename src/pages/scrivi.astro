@@ -15,12 +15,12 @@ const palestra = !!import.meta.env.PUBLIC_OTO_PALESTRA; // solo per il sito di p
   </Fragment>
   <div id="editor" data-radice={via('/')} data-repo={repo} data-palestra={palestra ? '' : undefined}>
     <header class="cima">
+      <p class="torna"><a href={via('/')} hidden>← Torna al sito</a><span class="marca">Oto</span></p>
       <nav aria-label="Editor">
         <button type="button" data-vai="lezioni">Lezioni</button>
         <button type="button" data-vai="bibliografia">Bibliografia</button>
         <button type="button" data-vai="sito">Sito</button>
         {!palestra && <button type="button" data-vai="collega">GitHub</button>}
-        <span class="marca">Oto</span>
       </nav>
     </header>
     <main></main>
