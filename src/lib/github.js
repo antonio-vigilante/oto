@@ -4,6 +4,8 @@ export const BIB = 'contenuti/bibliografia.bib';
 export const SITO = 'contenuti/sito.json';
 
 export class ErroreGitHub extends Error {}
+const NON_SCRIVE = 'Il token non può scrivere in questo repository. Su GitHub apri il token e controlla due cose: in «Repository access» deve esserci proprio questo repository, in «Permissions» «Contents» deve essere su «Read and write».';
+const MUTO = 'GitHub non risponde. Controlla la connessione: il lavoro resta salvato su questo dispositivo.';
 
 async function chiedi({ token }, query, variables) {
   let r;
@@ -13,16 +15,35 @@ async function chiedi({ token }, query, variables) {
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ query, variables }),
     });
-  } catch { throw new ErroreGitHub('GitHub non risponde. Controlla la connessione: il lavoro resta salvato su questo dispositivo.'); }
+  } catch { throw new ErroreGitHub(MUTO); }
   if (r.status === 401) throw new ErroreGitHub('GitHub non riconosce il token. Forse è scaduto: creane uno nuovo e collegalo di nuovo.');
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j.errors) {
     const m = j.errors?.[0]?.message || j.message || `errore ${r.status}`;
-    if (/not accessible|permission|forbidden/i.test(m)) throw new ErroreGitHub('Il token non può scrivere in questo repository. Deve avere il permesso «Contents: Read and write».');
+    if (/not accessible|permission|forbidden/i.test(m)) throw new ErroreGitHub(NON_SCRIVE);
     if (/could not resolve to a repository/i.test(m)) throw new ErroreGitHub('Repository non trovato. Controlla il nome (utente/repository) e che il token lo comprenda.');
     throw new ErroreGitHub(`GitHub ha risposto: ${m}`);
   }
   return j.data;
+}
+
+/**
+ * Controlla che il token possa scrivere. Leggere non basta: un repository pubblico lo legge qualunque token.
+ * Crea un frammento slegato da tutto, che chiede lo stesso permesso di un commit ma non cambia il sito.
+ */
+export async function provaScrittura({ token, repo }) {
+  let r;
+  try {
+    r = await fetch(`https://api.github.com/repos/${repo}/git/blobs`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: 'Oto', encoding: 'utf-8' }),
+    });
+  } catch { throw new ErroreGitHub(MUTO); }
+  if (r.ok) return;
+  const m = (await r.json().catch(() => ({}))).message || `errore ${r.status}`;
+  if (r.status === 404 || (r.status === 403 && /not accessible|permission|forbidden/i.test(m))) throw new ErroreGitHub(NON_SCRIVE);
+  throw new ErroreGitHub(`GitHub ha risposto: ${m}`);
 }
 
 const parti = (repo) => { const [o, n] = repo.split('/'); return { o, n }; };

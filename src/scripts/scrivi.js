@@ -3,7 +3,7 @@
 import { rendi, slug, youtube } from '../lib/rendi.js';
 import { archivio, esc, formatta, leggiBib, proponiChiave, scriviVoce } from '../lib/bib.js';
 import { COLORI, leggiLezione, scriviLezione } from '../lib/lezione.js';
-import { BIB, CARTELLA, SITO, base64, carica, impronta, pubblica } from '../lib/github.js';
+import { BIB, CARTELLA, SITO, base64, carica, impronta, provaScrittura, pubblica } from '../lib/github.js';
 import { attiva } from './interattivi.js';
 
 const radice = document.getElementById('editor');
@@ -66,7 +66,7 @@ function avvisa(testo, errore = false) {
   m.classList.toggle('errore', errore);
   m.hidden = false;
   clearTimeout(timerMsg);
-  timerMsg = setTimeout(() => (m.hidden = true), errore ? 9000 : 4500);
+  timerMsg = setTimeout(() => (m.hidden = true), Math.max(errore ? 9000 : 4500, testo.length * 75));
 }
 
 async function avvia() {
@@ -517,6 +517,20 @@ const occupa = (si) => $$('#pubblica, #elimina').forEach((b) => {
   else b.textContent = b.dataset.testo || 'Pubblica';
 });
 
+/** Dice che cosa è uscito e che cosa resta: «Pubblica» manda solo la lezione aperta */
+function esito(lezioni, soloBozze, testi) {
+  const nomi = (l) => l.map((x) => `«${x.titolo}»`).join(', ');
+  const fuori = lezioni.filter((l) => !l.bozza), bozze = lezioni.filter((l) => l.bozza);
+  const restano = daPubblicare().map((id) => st.lezioni.get(id)).filter((l) => !lezioni.includes(l));
+  const frasi = [];
+  if (fuori.length) frasi.push(fuori.length === 1 ? `Hai pubblicato ${nomi(fuori)}.` : `Hai pubblicato ${fuori.length} lezioni.`);
+  if (bozze.length) frasi.push(bozze.length === 1 ? `La bozza ${nomi(bozze)} è su GitHub, ma non è visibile sul sito.` : `${bozze.length} bozze sono su GitHub, ma non sono visibili sul sito.`);
+  if (!lezioni.length) frasi.push(testi[BIB] && testi[SITO] ? 'Hai pubblicato la bibliografia e le impostazioni del sito.' : testi[BIB] ? 'Hai pubblicato la bibliografia.' : 'Hai pubblicato le impostazioni del sito.');
+  if (!soloBozze) frasi.push('Il sito si aggiorna fra un paio di minuti.');
+  if (restano.length) frasi.push(restano.length === 1 ? `Resta da pubblicare ${nomi(restano)}.` : `Restano da pubblicare altre ${restano.length} lezioni.`);
+  return frasi.join(' ');
+}
+
 /** Pubblica in un solo commit le lezioni indicate, le loro immagini e le novità di bibliografia e sito */
 async function manda(...ids) {
   salvaAdesso();
@@ -561,7 +575,7 @@ async function manda(...ids) {
     if (testi[SITO]) { st.sitoSporco = false; scorda('sito'); }
     immagini.forEach((n) => scorda('img:' + n)); // restano in memoria per l'anteprima finché la pagina è aperta
     if (!st.id && lezioni.length) vediLezioni();
-    avvisa(soloBozze ? 'Bozza salvata su GitHub. Non è visibile sul sito.' : 'Pubblicato. Il sito si aggiorna fra un paio di minuti.');
+    avvisa(esito(lezioni, soloBozze, testi));
   } catch (e) { avvisa(e.message, true); }
   finally { occupa(false); }
 }
@@ -729,7 +743,7 @@ function vediCollega() {
     const b = $('.pulsante', e.target);
     b.disabled = true;
     b.textContent = 'Controllo…';
-    try { await carica(c); }
+    try { await carica(c); await provaScrittura(c); }
     catch (x) { b.disabled = false; b.textContent = 'Collega'; return avvisa(x.message, true); }
     conto.scrivi(c);
     st.conto = c;
