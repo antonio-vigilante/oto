@@ -22,7 +22,7 @@ Sul computer: `npm install`, poi `npm run dev`. Serve Node 22.12 o successivo.
 
 ## Scrivere dal telefono
 
-Apri `/admin/` e tocca **GitHub**: la pagina spiega come creare un token limitato a quel solo repository. Si fa una volta per dispositivo. Dal menu del browser puoi aggiungere la pagina alla schermata Home.
+Apri `/admin/`: la pagina spiega come creare un token limitato a quel solo repository. Si fa una volta per dispositivo; prima di allora l'editor resta chiuso, anche per chi visita il sito. Dal menu del browser puoi aggiungere la pagina alla schermata Home.
 
 Ciò che scrivi si salva da sé sul dispositivo. Con **Pubblica** la lezione, le sue immagini e le eventuali novità della bibliografia vanno su GitHub insieme, in un solo commit; il sito si aggiorna dopo un paio di minuti. Se la lezione è cambiata altrove nel frattempo, l'editor avvisa prima di sostituirla.
 

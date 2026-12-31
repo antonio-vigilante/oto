@@ -72,7 +72,11 @@ function avvisa(testo, errore = false) {
   timerMsg = setTimeout(() => (m.hidden = true), Math.max(errore ? 9000 : 4500, testo.length * 75));
 }
 
+/** Senza GitHub si vede solo la pagina per collegarsi: chi visita il sito non deve trovare un editor aperto */
+const chiuso = () => !st.conto && !palestra;
+
 async function avvia() {
+  if (chiuso()) return vai('collega');
   vista.innerHTML = '<p class="aiuto" style="margin-top:2rem">Carico le lezioni…</p>';
   let d;
   try {
@@ -139,6 +143,8 @@ const area = (etichetta, nome, valore = '', righe = 3, altro = '', aiuto = '') =
 /* ---------- Navigazione ---------- */
 const viste = { lezioni: vediLezioni, bibliografia: vediBib, sito: vediSito, collega: vediCollega };
 function vai(nome) {
+  if (chiuso()) nome = 'collega';
+  $$('.cima button').forEach((b) => (b.hidden = chiuso() && b.dataset.vai !== 'collega'));
   salvaAdesso();
   st.id = null;
   $$('.cima button').forEach((b) => (b.dataset.vai === nome ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
@@ -155,9 +161,8 @@ torna.onclick = async (e) => {
   location.href = torna.href;
 };
 $('.cima').addEventListener('click', (e) => { const n = e.target.dataset.vai; if (n) vai(n); });
-const avvisoProva = () => st.conto ? '' : palestra ? `<p class="avviso-prova">Questa è una palestra: prova tutto, non puoi rompere niente. Ciò che scrivi resta solo in questo browser. <button type="button" data-daccapo>Ricomincia da capo</button></p>` : `<p class="avviso-prova">Stai provando l'editor: ciò che scrivi resta su questo dispositivo. Per pubblicare, <button type="button" data-collega>collega GitHub</button>.</p>`;
+const avvisoProva = () => !palestra ? '' : `<p class="avviso-prova">Questa è una palestra: prova tutto, non puoi rompere niente. Ciò che scrivi resta solo in questo browser. <button type="button" data-daccapo>Ricomincia da capo</button></p>`;
 vista.addEventListener('click', async (e) => {
-  if (e.target.closest('[data-collega]')) vai('collega');
   if (e.target.closest('[data-daccapo]') && (await chiediConferma('Ricominciare da capo?', 'Le tue prove in questo browser saranno cancellate.', 'Ricomincia'))) {
     for (const [k] of await cassetto.tutto().catch(() => [])) if (k.startsWith(spazio())) await cassetto.togli(k);
     avvia();
@@ -625,7 +630,6 @@ async function manda(...ids) {
     await finestra('Qui finisce la prova', '<p>Nel tuo sito, a questo punto, Oto manderebbe tutto in rete e dopo un paio di minuti gli studenti vedrebbero la nuova versione.</p><p>Per vedere il risultato adesso, chiudi questa finestra e tocca «Anteprima».</p>', { conferma: '', annulla: 'Ho capito' });
     return;
   }
-  if (!st.conto) return vai('collega');
   const lezioni = ids.map((id) => st.lezioni.get(id)).filter(Boolean);
   // Una bozza mai uscita non cambia il sito: si salva su GitHub senza ricostruirlo,
   // perché i servizi gratuiti contano le pubblicazioni.
@@ -849,7 +853,7 @@ function vediCollega() {
     };
     return;
   }
-  vista.innerHTML = `<div class="stretta"><h1>Collega GitHub</h1><p>Si fa una volta sola per ogni dispositivo. Serve un token, cioè una chiave che permette a questa pagina di scrivere soltanto nel repository del tuo sito.</p>
+  vista.innerHTML = `<div class="stretta"><h1>Collega GitHub</h1><p>Questa pagina serve a chi cura il sito. Per aprire l'editor, collegalo a GitHub.</p><p>Si fa una volta sola per ogni dispositivo. Serve un token, cioè una chiave che permette a questa pagina di scrivere soltanto nel repository del tuo sito.</p>
     <ol class="passi"><li><a href="https://github.com/settings/personal-access-tokens/new?name=Oto&contents=write&expires_in=366${radice.dataset.repo ? `&target_name=${encodeURIComponent(radice.dataset.repo.split('/')[0])}` : ''}" target="_blank" rel="noopener">Apri la pagina di GitHub per creare un token</a>. Nome, scadenza e permesso sono già compilati: il token dura un anno.</li>
     <li>In «Repository access» scegli «Only select repositories» e seleziona ${radice.dataset.repo ? `<b>${esc(radice.dataset.repo.split('/')[1])}</b>` : 'il repository del sito'}.</li>
     <li>Più in basso, in «Permissions», controlla che «Contents» sia su «Read and write».</li><li>Tocca «Generate token», copia il codice che compare e incollalo qui sotto. GitHub lo mostra una volta sola.</li></ol>
