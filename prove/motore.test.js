@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { archivio, formatta, leggiBib, scriviVoce } from '../src/lib/bib.js';
-import { rendi, youtube, leggiTest } from '../src/lib/rendi.js';
+import { cartellaDi, rendi, youtube, leggiTest } from '../src/lib/rendi.js';
 import { leggiLezione, scriviLezione } from '../src/lib/lezione.js';
 import { leggiAlbero } from '../src/lib/mappe.js';
 
@@ -23,6 +23,13 @@ test('citazioni', () => {
   assert.deepEqual(r('scrivi a nome@scuola.it').citati.concat(r('scrivi a nome@scuola.it').mancanti), []);
   assert.deepEqual(r('@ignoto').mancanti, ['ignoto']);
   assert.match(r('> Testo\n> — @dewey1971, p. 3').html, /<figcaption><a[^>]*>John Dewey, <cite>Comunità e potere<\/cite><\/a>, p\. 3<\/figcaption>/);
+});
+test('PDF: il solo nome porta alla cartella dei documenti, gli altri indirizzi restano come sono', () => {
+  const p = (s) => rendi(s, { bib, risolvi: (x) => `/${cartellaDi(x)}/${x}` }).html;
+  assert.match(p('[Scheda](scheda-1.pdf)'), /<a href="\/documenti\/scheda-1\.pdf" class="documento" target="_blank" rel="noopener">Scheda<\/a>/);
+  assert.match(p('::: casa Compito\n[Scheda](a.pdf)\n:::'), /href="\/documenti\/a\.pdf"/);
+  assert.match(p('![Foto](foto.jpg)'), /src="\/immagini\/foto\.jpg"/);
+  assert.match(p('[A](/a.pdf) [B](https://x.it/b.pdf)'), /<a href="\/a\.pdf">A<\/a> <a href="https:\/\/x\.it\/b\.pdf">B/);
 });
 test('le note non si ripetono dentro i blocchi', () => {
   const h = r('A[^1]\n\n[^1]: nota\n\n> q\n> — @x\n\n```test\n? d\n+ a\n- b\n```').html;

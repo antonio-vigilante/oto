@@ -150,6 +150,7 @@ button { cursor: pointer; }
 .citazione figcaption { font-size: 1rem; }
 cite { font-style: italic; }
 .rif { text-decoration-style: dotted; }
+.documento::before { content: 'PDF'; display: inline-block; font-size: 0.8rem; font-weight: 700; line-height: 1.5; border: 1.5px solid; border-radius: 4px; padding: 0 0.35rem; margin-right: 0.45rem; }
 .rif-manca, .avviso { color: var(--errato); font-weight: 600; }
 
 .immagine button { display: block; border: 0; padding: 0; background: none; width: 100%; cursor: zoom-in; }

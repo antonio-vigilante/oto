@@ -48,7 +48,14 @@
 .attrezzi .modi button[aria-pressed='true'] { background: var(--inchiostro); color: var(--carta); }
 .attrezzi .modi { margin-bottom: 0.4rem; }
 .attrezzi .modi .pulsante { margin-left: auto; border-radius: 99px; background: var(--nero); color: #fff; }
-.attrezzi .strumenti { mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); padding-right: 2rem; }
+.attrezzi .strumenti { flex-wrap: wrap; gap: 0.3rem; }
+.attrezzi .strumenti button { padding: 0 0.7rem; }
+.strumenti mark { background: var(--c); color: var(--nero); padding: 0.1rem 0.35rem; border-radius: 3px; }
+#aggiungi { font-weight: 650; }
+#aggiungi::after { content: ''; display: inline-block; width: 0.45rem; height: 0.45rem; margin-left: 0.5rem; border: solid; border-width: 0 2px 2px 0; transform: translateY(-0.15rem) rotate(45deg); }
+#aggiungi[aria-expanded='true'] { background: var(--inchiostro); color: var(--carta); }
+.attrezzi .altri { position: absolute; inset: 100% 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); max-height: 60dvh; overflow-y: auto; padding: 0.75rem 1rem; background: var(--carta); border-bottom: 1px solid var(--riga); box-shadow: 0 12px 24px rgb(0 0 0 / 0.18); }
+.altri button { text-align: left; }
 .attrezzi .proposte { margin-top: 0.4rem; }
 .attrezzi .proposte button { background: var(--c); color: var(--nero); }
 .fogli { display: grid; }
@@ -58,8 +65,12 @@
 @media (min-width: 64rem) {
   .fogli { grid-template-columns: 1fr 1fr; gap: 3rem; }
   .fogli #anteprima, .fogli #testo { display: block !important; }
-  #anteprima { border-left: 1px solid var(--riga); padding-left: 3rem; position: sticky; top: 8rem; align-self: start; max-height: calc(100dvh - 8rem); overflow: auto; }
+  #anteprima { border-left: 1px solid var(--riga); padding-left: 3rem; position: sticky; top: 4.5rem; align-self: start; max-height: calc(100dvh - 4.5rem); overflow: auto; }
   .modi [data-modo] { display: none; }
+  .attrezzi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .attrezzi .modi { order: 1; margin: 0; }
+  .attrezzi .proposte { order: 2; flex-basis: 100%; }
+  .attrezzi .altri { inset-inline: 0 auto; width: 36rem; border: 1px solid var(--riga); border-top: 0; border-radius: 0 0 10px 10px; }
 }
 
 .modale { width: min(38rem, 100vw - 1.5rem); max-height: calc(100dvh - 2rem); border: 0; border-radius: 14px; padding: 1.4rem; background: var(--carta); color: var(--inchiostro); box-shadow: 0 10px 50px rgb(0 0 0 / 0.35); overflow-wrap: anywhere; }

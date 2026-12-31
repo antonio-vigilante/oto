@@ -18,7 +18,7 @@ Crea la tua copia del repository con **Use this template**. È un normale sito A
 
 Apri `/admin/`: la pagina spiega come creare un token limitato a quel solo repository. Si fa una volta per dispositivo; prima di allora l'editor resta chiuso, anche per chi visita il sito. Dal menu del browser puoi aggiungere la pagina alla schermata Home. Per trovare già scritto il nome del repository, mettilo in `repo`, dentro `contenuti/sito.json` (`utente/repository`).
 
-Ciò che scrivi si salva da sé sul dispositivo. Con **Pubblica** la lezione, le sue immagini e le eventuali novità della bibliografia vanno su GitHub insieme, in un solo commit; il sito si aggiorna quando viene ricostruito. Se la lezione è cambiata altrove nel frattempo, l'editor avvisa prima di sostituirla.
+Ciò che scrivi si salva da sé sul dispositivo. Con **Pubblica** la lezione, le sue immagini, i PDF e le eventuali novità della bibliografia vanno su GitHub insieme, in un solo commit; il sito si aggiorna quando viene ricostruito. Se la lezione è cambiata altrove nel frattempo, l'editor avvisa prima di sostituirla.
 
 Se hai cambiato più lezioni, usa **Pubblica tutto** nell'elenco: fa un solo commit. Una bozza mai pubblicata viene salvata su GitHub senza ricostruire il sito.
 
@@ -42,6 +42,7 @@ Il menu **Lezioni**, presente in ogni pagina, le raccoglie tutte per classe, dis
 | `contenuti/bibliografia.bib` | le opere, in BibTeX (va bene l'esportazione di Zotero) |
 | `contenuti/sito.json` | titolo, nome nell'intestazione, docente, scuola, immagine, lezioni in home, percorsi |
 | `public/immagini/` | le immagini |
+| `public/documenti/` | i PDF |
 
 Intestazione di una lezione:
 
@@ -77,6 +78,8 @@ Il testo è Markdown. Ogni titolo `##` apre una nuova schermata nella vista per 
 ```
 
 **Immagini.** `![descrizione](file.jpg "Didascalia")`, su una riga a sé.
+
+**PDF.** `[Titolo](file.pdf)`, con il file in `public/documenti/`. Nell'editor si aggiunge con «Aggiungi», poi «PDF»: al massimo 10 MB. Chiunque può aprire il file, che resta nella cronologia di GitHub anche dopo che l'hai tolto: niente nomi o dati degli studenti.
 
 **Video.** L'indirizzo di YouTube da solo su una riga, oppure `[Titolo](https://youtu.be/…)`. Il video si carica da YouTube solo quando lo si avvia.
 

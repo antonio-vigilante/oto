@@ -11,6 +11,10 @@ import { mappaMentale, mappaConcettuale } from './mappe.js';
 export const slug = (s) =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'sezione';
 
+/** I file caricati dall'editor si richiamano con il solo nome: la cartella dipende dal tipo */
+export const cartellaDi = (nome) => (/\.pdf$/i.test(nome) ? 'documenti' : 'immagini');
+const DOCUMENTO = /^[\w.-]+\.pdf$/i;
+
 // Testo breve dentro un blocco: senza ripetere le note a piè di pagina
 const riga = (md, s, env) => md.renderInline(s, { ...env, footnotes: undefined });
 
@@ -144,6 +148,12 @@ function blocchi(md) {
     const k = t[i].meta.img;
     const did = k.attrGet('title');
     return `<figure class="immagine"><button type="button" class="ingrandibile" aria-label="Ingrandisci l'immagine">${immagine(k, env)}</button>${did ? `<figcaption>${riga(md, did, env)}</figcaption>` : ''}</figure>\n`;
+  };
+  // si apre in un'altra scheda: chi è a metà lezione, o nell'editor, non perde il punto
+  md.renderer.rules.link_open = (t, i, o, env, self) => {
+    const href = t[i].attrGet('href') || '';
+    if (DOCUMENTO.test(href)) for (const [k, v] of Object.entries({ href: env.risolvi(href), class: 'documento', target: '_blank', rel: 'noopener' })) t[i].attrSet(k, v);
+    return self.renderToken(t, i, o);
   };
   md.renderer.rules.table_open = () => '<div class="scorri" tabindex="0"><table>\n';
   md.renderer.rules.table_close = () => '</table></div>\n';

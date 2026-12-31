@@ -48,6 +48,7 @@ function prepara(prosa) {
   for (const a of prosa.querySelectorAll('a[href^="http"]')) {
     if (!a.closest('.video') && a.textContent.trim() !== a.getAttribute('href')) a.dataset.indirizzo = a.getAttribute('href');
   }
+  for (const a of prosa.querySelectorAll('a.documento')) a.dataset.indirizzo = a.href; // completo del nome del sito
   soluzioni(prosa);
   document.querySelector('.provenienza span').textContent = location.origin + location.pathname;
 }

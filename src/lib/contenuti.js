@@ -3,12 +3,12 @@ import sitoGrezzo from '../../contenuti/sito.json?raw';
 import bibGrezza from '../../contenuti/bibliografia.bib?raw';
 import { archivio } from './bib.js';
 import { leggiLezione } from './lezione.js';
-import { rendi } from './rendi.js';
+import { cartellaDi, rendi } from './rendi.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 /** Indirizzo interno, valido anche quando il sito sta in una sottocartella */
 export const via = (p) => base + p;
-export const risolvi = (src) => (src.startsWith('/') ? via(src) : /^(https?:|data:)/.test(src) ? src : via('/immagini/' + src));
+export const risolvi = (src) => (src.startsWith('/') ? via(src) : /^(https?:|data:)/.test(src) ? src : via(`/${cartellaDi(src)}/${src}`));
 
 export const sito = JSON.parse(sitoGrezzo);
 export const bib = archivio(bibGrezza);

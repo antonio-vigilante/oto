@@ -1,6 +1,6 @@
 // Editor delle lezioni: lavora nel browser, conserva le modifiche sul dispositivo
 // e le pubblica su GitHub quando lo decidi tu.
-import { rendi, slug, youtube } from '../lib/rendi.js';
+import { cartellaDi, rendi, slug, youtube } from '../lib/rendi.js';
 import { archivio, esc, formatta, leggiBib, proponiChiave, scriviVoce } from '../lib/bib.js';
 import { COLORI, leggiLezione, scriviLezione } from '../lib/lezione.js';
 import { BIB, CARTELLA, SITO, base64, carica, impronta, provaScrittura, pubblica } from '../lib/github.js';
@@ -50,15 +50,21 @@ const cassetto = (() => {
 const st = {
   conto: palestra ? null : conto.leggi(),
   lezioni: new Map(), // id → { ...lezione, sporca, nuova }
-  immagini: new Map(), // nome → data URL, non ancora pubblicate
+  immagini: new Map(), // nome → data URL, non ancora pubblicate; anche i PDF
   bibTesto: '', bib: new Map(), bibSporca: false,
   sito: { percorsi: [] }, sitoSporco: false,
   oid: {},
   id: null,
 };
 const spazio = () => (st.conto ? st.conto.repo : 'prova') + '|';
-/** Indirizzo di un'immagine: anche di quelle non ancora pubblicate */
-const risolvi = (s) => st.immagini.get(s) || (/^(https?:|data:)/.test(s) ? s : radice.dataset.radice + (s.startsWith('/') ? s.slice(1) : 'immagini/' + s));
+/** I browser non aprono un PDF da un data URL: per l'anteprima serve un indirizzo temporaneo */
+const aperti = new Map(); // data URL → indirizzo temporaneo
+function temporaneo(url) {
+  if (!aperti.has(url)) aperti.set(url, URL.createObjectURL(new Blob([Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (c) => c.charCodeAt(0))], { type: 'application/pdf' })));
+  return aperti.get(url);
+}
+/** Indirizzo di un'immagine o di un PDF: anche di quelli non ancora pubblicati */
+const risolvi = (s) => (st.immagini.has(s) ? (cartellaDi(s) === 'documenti' ? temporaneo(st.immagini.get(s)) : st.immagini.get(s)) : /^(https?:|data:)/.test(s) ? s : radice.dataset.radice + (s.startsWith('/') ? s.slice(1) : `${cartellaDi(s)}/${s}`));
 const conserva = (k, v) => cassetto.metti(spazio() + k, v).catch(() => avvisa('Non riesco a salvare le modifiche su questo dispositivo: pubblica prima di chiudere la pagina.', true));
 const scorda = (k) => cassetto.togli(spazio() + k).catch(() => {});
 
@@ -226,16 +232,19 @@ addEventListener('pagehide', salvaAdesso);
 document.addEventListener('visibilitychange', () => document.hidden && salvaAdesso());
 
 const STRUMENTI = [
-  ['Titolo', () => riga('## ')], ['<b>G</b>', () => avvolgi('**'), 'Grassetto'], ['<i>C</i>', () => avvolgi('*'), 'Corsivo'], ['Evidenzia', () => avvolgi('==')],
-  ['Fonte @', fonte], ['Citazione', citazione], ['Immagine', immagine], ['Video', video],
+  ['Titolo', () => riga('## ')], ['<b>G</b>', () => avvolgi('**'), 'Grassetto'], ['<i>C</i>', () => avvolgi('*'), 'Corsivo'], ['<mark>E</mark>', () => avvolgi('=='), 'Evidenzia'],
+  // da qui in poi stanno sotto «Aggiungi»
+  ['Fonte @', fonte], ['Citazione', citazione], ['Immagine', immagine], ['PDF', documento], ['Video', video],
   ['Mappa mentale', () => mappa('mappa')], ['Mappa concettuale', () => mappa('concetti')], ['Formula', scriviFormula], ['Test', domanda], ['Riquadro', riquadro], ['Elenco', () => riga('- ')],
 ];
+const IN_VISTA = 4;
 
 function apriLezione(id) {
   const l = st.lezioni.get(id);
   if (l.rotta) return avvisa(`${l.rotta}. Correggi il file su GitHub.`, true);
   st.id = id;
   const colore = st.sito.percorsi.find((p) => p.id === l.percorso)?.colore || 'giallo';
+  const tasti = STRUMENTI.map(([n, , t], i) => `<button type="button" data-s="${i}" ${t ? `aria-label="${t}" title="${t}"` : ''}>${n}</button>`);
   vista.innerHTML = `<div data-colore="${esc(colore)}" id="lavoro">
     <div class="testa-vista"><h1>${esc(l.titolo)}</h1></div>
     <details class="scheda-lezione"><summary>Impostazioni della lezione</summary><div>
@@ -251,7 +260,8 @@ function apriLezione(id) {
     <details class="scheda-lezione" id="appro"><summary></summary><div></div></details>
     <div class="attrezzi">
       <div class="modi"><button type="button" data-modo="scrivi" aria-pressed="true">Testo</button><button type="button" data-modo="anteprima" aria-pressed="false">Anteprima</button><button type="button" class="pulsante" id="pubblica">Pubblica</button></div>
-      <div class="strumenti">${STRUMENTI.map(([n, , t], i) => `<button type="button" data-s="${i}" ${t ? `aria-label="${t}"` : ''}>${n}</button>`).join('')}</div>
+      <div class="strumenti">${tasti.slice(0, IN_VISTA).join('')}<button type="button" id="aggiungi" aria-expanded="false" aria-controls="altri">Aggiungi</button></div>
+      <div class="altri" id="altri" hidden>${tasti.slice(IN_VISTA).join('')}</div>
       <div class="proposte" hidden></div>
     </div>
     <div class="fogli" data-modo="scrivi"><textarea id="testo" aria-label="Testo della lezione" placeholder="Scrivi qui la lezione. I pulsanti in alto inseriscono citazioni, immagini, video, mappe e test. Ogni «Titolo» apre una nuova schermata in classe.">${esc(l.testo)}</textarea><div id="anteprima" class="prosa"></div></div></div>`;
@@ -271,9 +281,14 @@ function apriLezione(id) {
   });
   area_.addEventListener('input', () => { l.testo = area_.value; cresci(); proponi(); salvaTraPoco(id); anteprimaTraPoco(); });
   area_.addEventListener('click', proponi);
-  $('.strumenti').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) { mostraModo('scrivi'); STRUMENTI[b.dataset.s][1](); } });
+  const altri = $('#altri');
+  const apriAltri = (si) => { altri.hidden = !si; $('#aggiungi').setAttribute('aria-expanded', si); };
+  $('#aggiungi').onclick = () => apriAltri(altri.hidden);
+  $('.attrezzi').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) { apriAltri(false); mostraModo('scrivi'); STRUMENTI[b.dataset.s][1](); } });
+  $('.attrezzi').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !altri.hidden) { apriAltri(false); $('#aggiungi').focus(); } });
+  $('#lavoro').addEventListener('pointerdown', (e) => { if (!e.target.closest('#altri, #aggiungi')) apriAltri(false); });
   // il tocco sui pulsanti non deve far perdere il punto in cui si scrive
-  $('.attrezzi').addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.target.closest('.strumenti, .proposte')) e.preventDefault(); });
+  $('.attrezzi').addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.target.closest('.strumenti, .altri, .proposte')) e.preventDefault(); });
   $$('[data-modo]', $('.modi')).forEach((b) => (b.onclick = () => mostraModo(b.dataset.modo)));
   $('#pubblica').onclick = () => manda(id);
   $('#elimina').onclick = () => elimina(id);
@@ -445,11 +460,31 @@ async function immagine() {
   let img;
   try { img = await riduci(d.get('file')); } catch { return avvisa('Non riesco a leggere questa immagine. Prova con un file JPG o PNG.', true); }
   const alt = d.get('alt').trim().replace(/[[\]\n]/g, ' '), did = d.get('did').trim().replace(/"/g, '”');
-  let nome = `${slug(alt).slice(0, 40)}.${img.est}`;
-  for (let i = 2; st.immagini.has(nome) || [...st.lezioni.values()].some((l) => l.testo.includes(`(${nome}`)); i++) nome = `${slug(alt).slice(0, 40)}-${i}.${img.est}`;
-  st.immagini.set(nome, img.url);
-  conserva('img:' + nome, img.url);
+  const nome = allega(alt, img.est, img.url);
   blocco(`![${alt}](${nome}${did ? ` "${did}"` : ''})`);
+}
+/** Tiene da parte un file fino alla pubblicazione, con un nome che nessuna lezione usa già */
+function allega(titolo, est, url) {
+  const base = slug(titolo).slice(0, 40);
+  let nome = `${base}.${est}`;
+  for (let i = 2; st.immagini.has(nome) || [...st.lezioni.values()].some((l) => l.testo.includes(`(${nome}`)); i++) nome = `${base}-${i}.${est}`;
+  st.immagini.set(nome, url);
+  conserva('img:' + nome, url);
+  return nome;
+}
+const MEGA = 10; // un invio troppo pesante a GitHub fallisce, e uno studente lo scarica dal telefono
+async function documento() {
+  const d = await finestra('PDF', `${campo('File', 'file', '', 'type="file" accept="application/pdf,.pdf" required', `Al massimo ${MEGA} MB.`)}${campo('Titolo', 'titolo', '', 'required autocomplete="off"', 'È il collegamento che si legge nella lezione.')}
+    <p class="aiuto">Chiunque potrà aprire il file: non deve contenere nomi o dati degli studenti.</p>`);
+  const file = d?.get('file'), titolo = d?.get('titolo').trim().replace(/[[\]\n]/g, ' ');
+  if (!file?.size || !titolo) return;
+  if (file.size > MEGA * 1048576) return avvisa(`Questo file pesa ${Math.ceil(file.size / 1048576)} MB: il massimo è ${MEGA}. Riducilo o dividilo in più parti.`, true);
+  let url;
+  try {
+    if (!(await file.slice(0, 1024).text()).includes('%PDF-')) return avvisa('Questo file non è un PDF.', true);
+    url = await leggiFile(file);
+  } catch { return avvisa('Non riesco a leggere questo file.', true); }
+  blocco(`[${titolo}](${allega(titolo, 'pdf', url)})`);
 }
 const leggiFile = (b) => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(b); });
 async function riduci(file) {
@@ -623,7 +658,7 @@ function esito(lezioni, soloBozze, testi) {
   return frasi.join(' ');
 }
 
-/** Pubblica in un solo commit le lezioni indicate, le loro immagini e le novità di bibliografia e sito */
+/** Pubblica in un solo commit le lezioni indicate, le loro immagini, i PDF e le novità di bibliografia e sito */
 async function manda(...ids) {
   salvaAdesso();
   if (palestra) {
@@ -640,7 +675,7 @@ async function manda(...ids) {
     aggiungi(`${CARTELLA}${l.id}.md`, scriviLezione(l));
     for (const [nome, url] of st.immagini) if (l.testo.includes(`(${nome}`) && !immagini.has(nome)) {
       immagini.add(nome);
-      scrivi.push({ path: `public/immagini/${nome}`, contents: url.slice(url.indexOf(',') + 1) });
+      scrivi.push({ path: `public/${cartellaDi(nome)}/${nome}`, contents: url.slice(url.indexOf(',') + 1) });
     }
   }
   if (st.bibSporca) aggiungi(BIB, st.bibTesto);
