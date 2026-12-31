@@ -319,7 +319,7 @@ html.in-classe body { overflow: hidden; }
 .regia p { flex: 1; margin: 0; padding: 0 0.5rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .regia::before { content: ''; position: absolute; left: 0; top: -4px; height: 4px; width: var(--quanto, 0%); background: var(--c); transition: width 0.2s; }
 
-/* Netlify gratuito aggiunge un'etichetta fissa in basso a destra: qui le si fa posto, perché non copra
+/* Alcuni servizi aggiungono un'etichetta fissa in basso a destra: qui le si fa posto, perché non copra
    collegamenti, messaggi e il pulsante «Esci». #nl-hud-frame è la barra che vede il proprietario del sito. */
 :root:has(#nl-badge-frame) { --etichetta: 64px; }
 :root:has(#nl-hud-frame) { --etichetta: 80px; }

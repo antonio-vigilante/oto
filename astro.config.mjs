@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 
-// SITE e BASE servono solo per GitHub Pages: li imposta da sé il flusso in .github/workflows
+// SITE è l'indirizzo del sito; BASE serve solo se il sito sta in una sottocartella
 export default defineConfig({
   site: process.env.SITE || undefined,
   base: process.env.BASE || '/',

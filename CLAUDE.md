@@ -13,7 +13,7 @@ Questo repository viene copiato per intero da ogni docente che crea un sito. Qui
 - `src/lib/rendi.js` trasforma il testo in HTML. Lo usano sia il sito sia l'anteprima dell'editor, quindi deve funzionare anche nel browser: niente moduli di Node.
 - `src/lib/formule.js` riconosce le formule in LaTeX e le compone con KaTeX. Il suo foglio di stile si carica solo nell'editor e nelle lezioni che ne contengono.
 - `src/lib/bib.js` legge e scrive BibTeX e compone le voci. `src/lib/mappe.js` disegna le mappe. `src/lib/lezione.js` legge e scrive il file di una lezione.
-- `src/lib/contenuti.js` raccoglie i contenuti alla costruzione del sito. Gli indirizzi interni passano da `via()`, altrimenti si rompono su GitHub Pages.
+- `src/lib/contenuti.js` raccoglie i contenuti alla costruzione del sito. Gli indirizzi interni passano da `via()`, altrimenti si rompono quando il sito sta in una sottocartella.
 - `src/scripts/scrivi.js` è l'editor, `src/lib/github.js` il dialogo con GitHub.
 - `src/scripts/stampa.js` prepara la lezione per la stampa e il PDF, che fa il browser. Un nuovo elemento interattivo deve avere una forma leggibile anche lì.
 - `src/scripts/interattivi.js` gestisce test, mappe e video, sul sito e nell'anteprima.
@@ -22,7 +22,8 @@ Questo repository viene copiato per intero da ogni docente che crea un sito. Qui
 
 - Bibliografia: autore, titolo in corsivo, editore, città e anno. L'editore precede sempre la città.
 - La home mostra solo le lezioni elencate in `home` dentro `sito.json`. Il menu «Lezioni» le contiene tutte, per classe, disciplina e percorso.
-- Ogni pubblicazione è un solo commit, perché Netlify gratuito le conta. Una bozza mai uscita si salva con `[skip ci]` all'inizio del messaggio.
+- È un template Astro: ognuno pubblica il sito come preferisce. Niente pulsanti, istruzioni o file di configurazione per un servizio di pubblicazione.
+- «Pubblica» fa un solo commit, per non ricostruire il sito più volte. Una bozza mai uscita si salva con `[skip ci]` all'inizio del messaggio.
 - L'editor si apre solo dopo il collegamento a GitHub, e il sito non vi rimanda: i visitatori non devono trovarlo. Fa eccezione la palestra.
 - Il token sta solo nel browser e va soltanto ad api.github.com. `html: false` in markdown-it protegge anche lui: non attivarlo.
 - I video si caricano da YouTube solo quando vengono avviati, perché gli studenti sono spesso minorenni.

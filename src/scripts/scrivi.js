@@ -632,7 +632,7 @@ async function manda(...ids) {
   }
   const lezioni = ids.map((id) => st.lezioni.get(id)).filter(Boolean);
   // Una bozza mai uscita non cambia il sito: si salva su GitHub senza ricostruirlo,
-  // perché i servizi gratuiti contano le pubblicazioni.
+  // perché non cambierebbe niente.
   const soloBozze = lezioni.length > 0 && lezioni.every((l) => l.bozza && !l.inRete);
   const scrivi = [], noti = {}, testi = {}, immagini = new Set();
   const aggiungi = (via, testo) => { scrivi.push({ path: via, contents: base64(testo) }); noti[via] = st.oid[via] || null; testi[via] = testo; };

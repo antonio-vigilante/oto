@@ -6,7 +6,7 @@ import { leggiLezione } from './lezione.js';
 import { rendi } from './rendi.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-/** Indirizzo interno, valido anche quando il sito sta in una sottocartella (GitHub Pages) */
+/** Indirizzo interno, valido anche quando il sito sta in una sottocartella */
 export const via = (p) => base + p;
 export const risolvi = (src) => (src.startsWith('/') ? via(src) : /^(https?:|data:)/.test(src) ? src : via('/immagini/' + src));
 

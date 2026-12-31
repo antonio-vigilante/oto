@@ -2,31 +2,25 @@
 
 Oto è un modello Astro per pubblicare lezioni da proiettare in classe e da usare a casa per studiare. Le lezioni si scrivono anche dal telefono, dalla pagina `/admin/` del sito stesso.
 
-[![Crea il tuo sito con Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/antonio-vigilante/oto)
-
-Il pulsante copia Oto nel tuo account GitHub e lo mette in rete con Netlify. Poi apri `/admin/` sul tuo sito: l'editor spiega come collegarsi. Non serve installare niente.
-
 Un progetto di Antonio Vigilante, realizzato con Claude.
 
-## Metterlo in rete in altri modi
+## Per cominciare
 
-Crea la tua copia del repository con **Use this template**, oppure scarica i file e caricali in un repository nuovo. Poi scegli dove pubblicarla:
+Crea la tua copia del repository con **Use this template**. È un normale sito Astro: serve Node 22.12 o successivo.
 
-- **Netlify**: importa il repository; il resto è già in `netlify.toml`.
-- **Cloudflare Pages**: importa il repository, comando `npm run build`, cartella `dist`.
-- **GitHub Pages**: Settings → Pages → Source: *GitHub Actions*, poi avvia il flusso «GitHub Pages» dalla scheda Actions.
-
-Netlify e GitHub Pages dicono da soli all'editor qual è il repository. Con Cloudflare scrivilo in `repo`, dentro `contenuti/sito.json` (`utente/repository`), oppure inseriscilo la prima volta che colleghi l'editor.
-
-Sul computer: `npm install`, poi `npm run dev`. Serve Node 22.12 o successivo.
+| | |
+|---|---|
+| `npm install` | installa ciò che serve |
+| `npm run dev` | mostra il sito mentre ci lavori |
+| `npm run build` | costruisce il sito nella cartella `dist` |
 
 ## Scrivere dal telefono
 
-Apri `/admin/`: la pagina spiega come creare un token limitato a quel solo repository. Si fa una volta per dispositivo; prima di allora l'editor resta chiuso, anche per chi visita il sito. Dal menu del browser puoi aggiungere la pagina alla schermata Home.
+Apri `/admin/`: la pagina spiega come creare un token limitato a quel solo repository. Si fa una volta per dispositivo; prima di allora l'editor resta chiuso, anche per chi visita il sito. Dal menu del browser puoi aggiungere la pagina alla schermata Home. Per trovare già scritto il nome del repository, mettilo in `repo`, dentro `contenuti/sito.json` (`utente/repository`).
 
-Ciò che scrivi si salva da sé sul dispositivo. Con **Pubblica** la lezione, le sue immagini e le eventuali novità della bibliografia vanno su GitHub insieme, in un solo commit; il sito si aggiorna dopo un paio di minuti. Se la lezione è cambiata altrove nel frattempo, l'editor avvisa prima di sostituirla.
+Ciò che scrivi si salva da sé sul dispositivo. Con **Pubblica** la lezione, le sue immagini e le eventuali novità della bibliografia vanno su GitHub insieme, in un solo commit; il sito si aggiorna quando viene ricostruito. Se la lezione è cambiata altrove nel frattempo, l'editor avvisa prima di sostituirla.
 
-I servizi gratuiti contano le pubblicazioni. Se hai cambiato più lezioni, usa **Pubblica tutto** nell'elenco: vale come una sola. Una bozza mai pubblicata viene salvata su GitHub senza ricostruire il sito.
+Se hai cambiato più lezioni, usa **Pubblica tutto** nell'elenco: fa un solo commit. Una bozza mai pubblicata viene salvata su GitHub senza ricostruire il sito.
 
 Il token resta nel browser. Usa l'editor solo su dispositivi tuoi, non sul computer dell'aula. Se il repository è pubblico, chiunque può leggervi anche le bozze.
 
