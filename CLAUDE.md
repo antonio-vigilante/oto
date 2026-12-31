@@ -1,0 +1,32 @@
+# Oto
+
+Template Astro per siti didattici: lezioni da proiettare in classe e da studiare a casa, scritte anche dal telefono nell'editor `/scrivi/`. Interfaccia, testi, nomi nel codice e commit sono in italiano; chi usa il sito riceve il «tu».
+
+Questo repository viene copiato per intero da ogni docente che crea un sito. Qui sta solo ciò che serve a lui: niente guida, sito del progetto o lezioni d'esempio, che vivono in `oto-sito`.
+
+## Comandi
+
+`npm run dev`, `npm run build`, `npm test`. Node 22.12 o successivo.
+
+## Come è fatto
+
+- `src/lib/rendi.js` trasforma il testo in HTML. Lo usano sia il sito sia l'anteprima dell'editor, quindi deve funzionare anche nel browser: niente moduli di Node.
+- `src/lib/bib.js` legge e scrive BibTeX e compone le voci. `src/lib/mappe.js` disegna le mappe. `src/lib/lezione.js` legge e scrive il file di una lezione.
+- `src/lib/contenuti.js` raccoglie i contenuti alla costruzione del sito. Gli indirizzi interni passano da `via()`, altrimenti si rompono su GitHub Pages.
+- `src/scripts/scrivi.js` è l'editor, `src/lib/github.js` il dialogo con GitHub.
+- `src/scripts/interattivi.js` gestisce test, mappe e video, sul sito e nell'anteprima.
+
+## Decisioni da rispettare
+
+- Bibliografia: autore, titolo in corsivo, editore, città e anno. L'editore precede sempre la città.
+- La home mostra solo le lezioni elencate in `home` dentro `sito.json`. Il menu «Lezioni» le contiene tutte, per classe, disciplina e percorso.
+- Ogni pubblicazione è un solo commit, perché Netlify gratuito le conta. Una bozza mai uscita si salva con `[skip ci]` all'inizio del messaggio.
+- Il token sta solo nel browser e va soltanto ad api.github.com. `html: false` in markdown-it protegge anche lui: non attivarlo.
+- I video si caricano da YouTube solo quando vengono avviati, perché gli studenti sono spesso minorenni.
+- Niente servizi esterni, tracciamento o font da altri siti.
+- I colori sono evidenziatori: campi pieni con testo scuro. Atkinson Hyperlegible per la voce dell'insegnante, Literata per gli autori citati.
+- Il formato dei file in `contenuti/` è già in uso sui siti dei docenti: se cambia, i file vecchi devono continuare a funzionare.
+
+`PUBLIC_OTO_PALESTRA` toglie GitHub dall'editor, `PUBLIC_OTO_RITORNO` aggiunge il collegamento per tornare alla presentazione: servono solo a `oto-sito`.
+
+Prima di consegnare una modifica guarda il risultato su uno schermo largo 390 px, in tema chiaro e scuro.

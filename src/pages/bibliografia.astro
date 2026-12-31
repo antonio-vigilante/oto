@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { bib, lezioni, via } from '../lib/contenuti.js';
+import { formatta } from '../lib/bib.js';
+const voci = [...bib.values()].map((v) => ({ ...v, html: formatta(v), in: lezioni.filter((l) => l.citati.includes(v.chiave) || l.approfondimenti.some((a) => a.opera === v.chiave)) }));
+---
+<Base titolo="Bibliografia">
+  <section class="largo pagina">
+    <h1>Bibliografia</h1>
+    <ul class="voci">
+      {voci.map((v) => (
+        <li id={`rif-${v.chiave}`}><span set:html={v.html} />
+          {v.in.length > 0 && <small>In {v.in.map((l, i) => <>{i > 0 && ', '}<a href={via(`/lezioni/${l.id}/`)}>{l.titolo}</a></>)}</small>}
+        </li>
+      ))}
+    </ul>
+    {!voci.length && <p>La bibliografia è ancora vuota.</p>}
+  </section>
+</Base>

@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro';
+import { via } from '../lib/contenuti.js';
+---
+<Base titolo="Pagina non trovata">
+  <section class="largo pagina"><h1>Questa pagina non c'è</h1><p>Forse la lezione ha cambiato nome. <a href={via('/')}>Torna all'elenco delle lezioni</a>.</p></section>
+</Base>

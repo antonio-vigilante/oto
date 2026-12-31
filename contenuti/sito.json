@@ -1,0 +1,19 @@
+{
+  "titolo": "Le mie lezioni",
+  "descrizione": "Materiali da usare in classe e da riprendere a casa.",
+  "docente": "",
+  "repo": "",
+  "home": [
+    "benvenuto"
+  ],
+  "percorsi": [
+    {
+      "id": "per-cominciare",
+      "titolo": "Per cominciare",
+      "classe": "Classe di prova",
+      "disciplina": "",
+      "descrizione": "Una lezione d'esempio. Aprila nell'editor, cambiala, poi eliminala.",
+      "colore": "verde"
+    }
+  ]
+}

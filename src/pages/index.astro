@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Menu from '../components/Menu.astro';
+import { classi, dove, home, sito, via } from '../lib/contenuti.js';
+---
+<Base>
+  <section class="largo apertura">
+    <h1>{sito.titolo}</h1>
+    <p>{sito.descrizione}</p>
+  </section>
+  {home.map((p) => (
+    <section class="percorso" data-colore={p.colore}>
+      <div class="largo">
+        <div>
+          {dove(p) && <p class="dove">{dove(p)}</p>}
+          <h2><a href={p.via}>{p.titolo}</a></h2>
+          {p.descrizione && <p class="descrizione">{p.descrizione}</p>}
+        </div>
+        <ol class="elenco">
+          {p.lezioni.map((l) => (
+            <li><a href={via(`/lezioni/${l.id}/`)}>
+              <span class="n">{l.n}</span>
+              <span><strong>{l.titolo}</strong>{l.bozza && <em class="bozza">bozza</em>}{l.sommario && <span>{l.sommario}</span>}</span>
+            </a></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  ))}
+  {!home.length && (classi.length
+    ? <div class="largo"><Menu /></div>
+    : <p class="largo">Non ci sono ancora lezioni. <a href={via('/scrivi/')}>Scrivi la prima</a>.</p>)}
+</Base>

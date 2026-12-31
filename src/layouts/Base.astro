@@ -1,0 +1,42 @@
+---
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
+import '@fontsource-variable/literata/wght.css';
+import '@fontsource-variable/literata/wght-italic.css';
+import '../styles/sito.css';
+import Menu from '../components/Menu.astro';
+import { sito, via } from '../lib/contenuti.js';
+const { titolo, descrizione = sito.descrizione, nudo = false, classe } = Astro.props;
+const ritorno = import.meta.env.PUBLIC_OTO_RITORNO; // solo per il sito di presentazione di Oto
+---
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titolo ? `${titolo} · ${sito.titolo}` : sito.titolo}</title>
+    <meta name="description" content={descrizione} />
+    <meta name="generator" content="Oto" />
+    <meta property="og:title" content={titolo || sito.titolo} />
+    <meta property="og:description" content={descrizione} />
+    <link rel="icon" type="image/svg+xml" href={via('/favicon.svg')} />
+    <slot name="testa" />
+  </head>
+  <body>
+    {nudo ? <slot /> : (
+      <>
+        <a class="salta" href="#contenuto">Vai al contenuto</a>
+        {ritorno && <p class="ritorno"><span class="largo">Questo è un sito d'esempio. <a href={ritorno}>Torna a Oto</a></span></p>}
+        <header class="largo barra">
+          <a class="nome" href={via('/')}>{sito.titolo}</a>
+          <nav aria-label="Sito"><button type="button" popovertarget="menu">Lezioni</button><a href={via('/bibliografia/')}>Bibliografia</a></nav>
+        </header>
+        <div id="menu" popover aria-label="Tutte le lezioni">
+          <div class="largo"><div class="testa-menu"><p>Lezioni</p><button type="button" class="pulsante" popovertarget="menu" popovertargetaction="hide">Chiudi</button></div><Menu classe={classe} /></div>
+        </div>
+        <main id="contenuto"><slot /></main>
+        <footer class="pie"><div class="largo"><span>{sito.docente}</span><a href={via('/scrivi/')}>Scrivi</a></div></footer>
+      </>
+    )}
+  </body>
+</html>

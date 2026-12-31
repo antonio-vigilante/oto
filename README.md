@@ -1,0 +1,136 @@
+# Oto
+
+Oto è un modello Astro per pubblicare lezioni da proiettare in classe e da usare a casa per studiare. Le lezioni si scrivono anche dal telefono, dalla pagina `/scrivi/` del sito stesso.
+
+[![Crea il tuo sito con Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/antonio-vigilante/oto)
+
+Il pulsante copia Oto nel tuo account GitHub e lo mette in rete con Netlify. Poi apri `/scrivi/` sul tuo sito: l'editor spiega come collegarsi. Non serve installare niente.
+
+Un progetto di Antonio Vigilante, realizzato con Claude.
+
+## Metterlo in rete in altri modi
+
+Crea la tua copia del repository con **Use this template**, oppure scarica i file e caricali in un repository nuovo. Poi scegli dove pubblicarla:
+
+- **Netlify**: importa il repository; il resto è già in `netlify.toml`.
+- **Cloudflare Pages**: importa il repository, comando `npm run build`, cartella `dist`.
+- **GitHub Pages**: Settings → Pages → Source: *GitHub Actions*, poi avvia il flusso «GitHub Pages» dalla scheda Actions.
+
+Netlify e GitHub Pages dicono da soli all'editor qual è il repository. Con Cloudflare scrivilo in `repo`, dentro `contenuti/sito.json` (`utente/repository`), oppure inseriscilo la prima volta che colleghi l'editor.
+
+Sul computer: `npm install`, poi `npm run dev`. Serve Node 22.12 o successivo.
+
+## Scrivere dal telefono
+
+Apri `/scrivi/` e tocca **GitHub**: la pagina spiega come creare un token limitato a quel solo repository. Si fa una volta per dispositivo. Dal menu del browser puoi aggiungere la pagina alla schermata Home.
+
+Ciò che scrivi si salva da sé sul dispositivo. Con **Pubblica** la lezione, le sue immagini e le eventuali novità della bibliografia vanno su GitHub insieme, in un solo commit; il sito si aggiorna dopo un paio di minuti. Se la lezione è cambiata altrove nel frattempo, l'editor avvisa prima di sostituirla.
+
+I servizi gratuiti contano le pubblicazioni. Se hai cambiato più lezioni, usa **Pubblica tutto** nell'elenco: vale come una sola. Una bozza mai pubblicata viene salvata su GitHub senza ricostruire il sito.
+
+Il token resta nel browser. Usa l'editor solo su dispositivi tuoi, non sul computer dell'aula. Se il repository è pubblico, chiunque può leggervi anche le bozze.
+
+## Come è ordinato il sito
+
+La home mostra le lezioni su cui si sta lavorando. Si scelgono con «Mostra nella home», quando si crea o si modifica una lezione, oppure tutte insieme nella scheda **Sito** dell'editor; l'elenco sta in `home`, dentro `contenuti/sito.json`. Se non ne è scelta nessuna, la home mostra l'elenco completo.
+
+Il menu **Lezioni**, presente in ogni pagina, le raccoglie tutte per classe, disciplina e percorso. Classe e disciplina si indicano nel percorso: per stare insieme devono essere scritte esattamente allo stesso modo. Ogni percorso ha anche una pagina sua.
+
+## Dove stanno le cose
+
+| | |
+|---|---|
+| `contenuti/lezioni/*.md` | una lezione per file |
+| `contenuti/bibliografia.bib` | le opere, in BibTeX (va bene l'esportazione di Zotero) |
+| `contenuti/sito.json` | titolo, docente, lezioni in home, percorsi |
+| `public/immagini/` | le immagini |
+
+Intestazione di una lezione:
+
+```yaml
+---
+titolo: Non si può non comunicare
+percorso: comunicazione      # l'id di un percorso in sito.json
+ordine: 1
+data: 2027-01-11
+sommario: Una o due frasi.
+obiettivi:
+  - Distinguere contenuto e relazione
+approfondimenti:             # la sezione «Per approfondire», in fondo
+  - opera: goffman1969       # una voce della bibliografia
+    nota: Il primo capitolo.
+  - titolo: Nome del sito
+    url: https://esempio.it
+bozza: true                  # non compare sul sito
+---
+```
+
+## Che cosa si può scrivere
+
+Il testo è Markdown. Ogni titolo `##` apre una nuova schermata nella vista per la classe. `==parole==` le evidenzia, `[^1]` inserisce una nota.
+
+**Fonti.** `[@dewey1971, p. 12]` diventa (Dewey 1971, p. 12); `@dewey1971 [p. 12]` diventa Dewey (1971, p. 12); `[-@dewey1971]` dà solo l'anno; più fonti si separano con `;`. In fondo alla lezione compaiono da sole le opere citate.
+
+**Citazioni.** L'ultima riga, se comincia con un trattino lungo, è la firma:
+
+```
+> Il testo citato.
+> — @dewey1971, p. 12
+```
+
+**Immagini.** `![descrizione](file.jpg "Didascalia")`, su una riga a sé.
+
+**Video.** L'indirizzo di YouTube da solo su una riga, oppure `[Titolo](https://youtu.be/…)`. Il video si carica da YouTube solo quando lo si avvia.
+
+**Mappa mentale.** Una voce per riga; due spazi in più la mettono un livello sotto:
+
+````
+```mappa Titolo
+Idea centrale
+  Primo ramo
+    dettaglio
+  Secondo ramo
+```
+````
+
+**Mappa concettuale.** Una frase per riga:
+
+````
+```concetti Titolo
+corpo e tono -> esprimono -> relazione
+relazione -> dà senso al -> contenuto
+```
+````
+
+**Test.** `?` domanda, `+` risposta giusta, `-` risposta sbagliata, `!` spiegazione. Con più `+` le risposte giuste sono più d'una; senza risposte la domanda è aperta:
+
+````
+```test Titolo
+? Quanti sono gli assiomi?
+- quattro
++ cinque
+! Watzlawick, Beavin e Jackson ne formulano cinque.
+```
+````
+
+I test servono a studiare, non a valutare: i risultati restano nel browser dello studente e le risposte giuste si leggono nel codice della pagina.
+
+**Riquadri.** `concetto`, `attivita`, `classe`, `casa` (quest'ultimo sparisce nella vista per la classe):
+
+```
+::: casa Per ripassare
+Rifai il test.
+:::
+```
+
+## In classe
+
+**Mostra in classe** apre la lezione a tutto schermo, una sezione alla volta. Si avanza con le frecce, con il telecomando o scorrendo col dito; Esc per uscire. Le mappe mentali partono chiuse e si aprono un ramo alla volta. L'indirizzo di una lezione seguito da `#in-classe` la apre già così.
+
+## Per chi mette mano al codice
+
+`PUBLIC_OTO_PALESTRA` e `PUBLIC_OTO_RITORNO` sono variabili usate dal sito di presentazione del progetto; nei siti normali non servono.
+
+`src/lib/rendi.js` trasforma il testo in HTML ed è lo stesso per il sito e per l'anteprima dell'editor. I colori dei percorsi stanno all'inizio di `src/styles/sito.css`. `npm test` esegue le prove.
+
+Licenza GPL 3 o successiva per il codice; le lezioni sono tue. I caratteri Atkinson Hyperlegible Next e Literata hanno licenza SIL Open Font.

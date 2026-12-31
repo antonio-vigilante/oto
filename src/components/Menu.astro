@@ -1,0 +1,29 @@
+---
+import { classi, via } from '../lib/contenuti.js';
+const { classe } = Astro.props;
+const qui = Astro.url.pathname.replace(/\/$/, '');
+const aperta = classi.some((c) => c.nome === (classe ?? null)) ? classe : classi.length === 1 ? classi[0].nome : null;
+---
+<div class="menu">
+  {classi.map((c) => (
+    <details open={c.nome === aperta}>
+      <summary>{c.nome || 'Altre classi'}</summary>
+      <div class="discipline">
+        {c.discipline.map((d) => (
+          <section>
+            {d.nome && <h3>{d.nome}</h3>}
+            {d.percorsi.map((p) => (
+              <div class="gruppo-percorso" data-colore={p.colore}>
+                <a href={p.via}>{p.titolo}</a>
+                <ol>{p.lezioni.map((l) => {
+                  const u = via(`/lezioni/${l.id}/`);
+                  return <li><a href={u} aria-current={u.replace(/\/$/, '') === qui ? 'page' : undefined}>{l.titolo}</a></li>;
+                })}</ol>
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+    </details>
+  ))}
+</div>

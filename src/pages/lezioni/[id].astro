@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import { percorsi, via } from '../../lib/contenuti.js';
+export function getStaticPaths() {
+  return percorsi.flatMap((p) => p.lezioni.map((l, i) => ({
+    params: { id: l.id },
+    props: { l, p, n: i + 1, prima: p.lezioni[i - 1], dopo: p.lezioni[i + 1] },
+  })));
+}
+const { l, p, n, prima, dopo } = Astro.props;
+---
+<Base titolo={l.titolo} descrizione={l.sommario || undefined} classe={p.classe || ''}>
+  <article data-colore={p.colore}>
+    <header class="testata">
+      <div class="largo">
+        <p class="dove"><a href={p.via}>{p.titolo}</a>, lezione {n}{l.bozza && ' (bozza)'}</p>
+        <h1>{l.titolo}</h1>
+        {l.sommario && <p class="sommario">{l.sommario}</p>}
+        {l.obiettivi.length > 0 && (
+          <div class="obiettivi"><h2>Alla fine saprai</h2><ul>{l.obiettivi.map((o) => <li>{o[0].toLowerCase() + o.slice(1)}</li>)}</ul></div>
+        )}
+        <div class="azioni"><button type="button" class="pulsante proietta">Mostra in classe</button></div>
+      </div>
+    </header>
+    <div class="largo corpo">
+      {l.indice.length > 1 ? (
+        <details class="indice"><summary>In questa lezione</summary><ol>{l.indice.map((v) => <li><a href={`#${v.id}`}>{v.testo}</a></li>)}</ol></details>
+      ) : <span></span>}
+      <div class="prosa">
+        <Fragment set:html={l.html} />
+        {l.opere.length > 0 && (
+          <section class="opere"><h2>Opere citate</h2><ul class="voci">{l.opere.map((o) => <li id={`rif-${o.chiave}`}><span class="voce" set:html={o.html} /></li>)}</ul></section>
+        )}
+        {(prima || dopo) && (
+          <nav class="vicine" aria-label="Altre lezioni del percorso">
+            {prima && <a href={via(`/lezioni/${prima.id}/`)}><span>Lezione precedente</span><strong>{prima.titolo}</strong></a>}
+            {dopo && <a class="poi" href={via(`/lezioni/${dopo.id}/`)}><span>Lezione successiva</span><strong>{dopo.titolo}</strong></a>}
+          </nav>
+        )}
+      </div>
+    </div>
+    <div class="regia" role="toolbar" aria-label="Lezione in classe">
+      <button type="button" aria-label="Sezione precedente">←</button>
+      <button type="button" aria-label="Sezione successiva">→</button>
+      <p aria-live="polite"></p>
+      <button type="button">Esci</button>
+    </div>
+  </article>
+  <script src="../../scripts/lezione.js"></script>
+</Base>

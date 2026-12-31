@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import { dove, percorsi, via } from '../../lib/contenuti.js';
+export const getStaticPaths = () => percorsi.map((p) => ({ params: { id: p.id || 'altre-lezioni' }, props: { p } }));
+const { p } = Astro.props;
+---
+<Base titolo={p.titolo} descrizione={p.descrizione || undefined} classe={p.classe || ''}>
+  <header class="testata" data-colore={p.colore}>
+    <div class="largo">
+      {dove(p) && <p class="dove">{dove(p)}</p>}
+      <h1>{p.titolo}</h1>
+      {p.descrizione && <p class="sommario">{p.descrizione}</p>}
+    </div>
+  </header>
+  <section class="largo lista" aria-label="Lezioni">
+    <ol class="elenco">
+      {p.lezioni.map((l, i) => (
+        <li><a href={via(`/lezioni/${l.id}/`)}>
+          <span class="n">{i + 1}</span>
+          <span><strong>{l.titolo}</strong>{l.bozza && <em class="bozza">bozza</em>}{l.sommario && <span>{l.sommario}</span>}</span>
+        </a></li>
+      ))}
+    </ol>
+  </section>
+</Base>

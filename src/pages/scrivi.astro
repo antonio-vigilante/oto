@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/scrivi.css';
+import { sito, via } from '../lib/contenuti.js';
+
+// Netlify e GitHub dicono da quale repository nasce il sito: così non bisogna scriverlo a mano
+const origine = process.env.REPOSITORY_URL || (process.env.GITHUB_REPOSITORY ? `https://github.com/${process.env.GITHUB_REPOSITORY}` : '');
+const repo = sito.repo || /github\.com[/:]([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/.exec(origine)?.[1] || '';
+const palestra = !!import.meta.env.PUBLIC_OTO_PALESTRA; // solo per il sito di presentazione di Oto
+---
+<Base titolo="Scrivi con Oto" nudo>
+  <Fragment slot="testa">
+    <meta name="robots" content="noindex" />
+    <link rel="manifest" href={via('/scrivi/app.webmanifest')} />
+  </Fragment>
+  <div id="editor" data-radice={via('/')} data-repo={repo} data-palestra={palestra ? '' : undefined}>
+    <header class="cima">
+      <nav aria-label="Editor">
+        <button type="button" data-vai="lezioni">Lezioni</button>
+        <button type="button" data-vai="bibliografia">Bibliografia</button>
+        <button type="button" data-vai="sito">Sito</button>
+        {!palestra && <button type="button" data-vai="collega">GitHub</button>}
+        <span class="marca">Oto</span>
+      </nav>
+    </header>
+    <main></main>
+    <p class="messaggio" role="status" hidden></p>
+  </div>
+  <script src="../scripts/scrivi.js"></script>
+</Base>
