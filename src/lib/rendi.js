@@ -184,6 +184,83 @@ function riquadri(md) {
   }
 }
 
+/* ---------- Testi da leggere: prosa o versi, numerati, con le note subito sotto ---------- */
+const TESTI = ['testo', 'versi'];
+function testi(md) {
+  for (const nome of TESTI) {
+    const re = new RegExp(`^${nome}(?:\\s+(.*))?$`, 'i');
+    md.use(contenitore, nome, {
+      validate: (p) => re.test(p.trim()),
+      render: (t, i) => {
+        if (t[i].nesting < 0) return '</section>\n';
+        const titolo = re.exec(t[i].info.trim())?.[1];
+        return `<section class="testo ${nome}"><p class="etichetta">Testo</p>${titolo ? `<p class="titolo">${md.utils.escapeHtml(titolo)}</p>` : ''}\n`;
+      },
+    });
+  }
+  const dentro = (k) => TESTI.find((n) => k.type === `container_${n}_open`);
+  const fine = (t, i) => t.findIndex((k, j) => j > i && k.type === t[i].type.replace('_open', '_close') && k.level === t[i].level);
+
+  // si numerano i paragrafi o, ogni cinque, i versi: le righe cambiano con la larghezza dello schermo
+  md.core.ruler.after('firma', 'numeri', (st) => {
+    const t = st.tokens;
+    for (let i = 0; i < t.length; i++) {
+      const tipo = dentro(t[i]);
+      if (!tipo) continue;
+      const capi = [];
+      let livello = null;
+      for (let j = i + 1; j < fine(t, i); j++) {
+        if (t[j].type === 'blockquote_open') livello ??= t[j].level;
+        else if (t[j].type === 'blockquote_close' && t[j].level === livello) livello = null;
+        else if (livello !== null && t[j].type === 'paragraph_open' && t[j].level === livello + 1) capi.push(t[j]);
+      }
+      if (tipo === 'testo') { if (capi.length > 1) capi.forEach((p, n) => p.attrSet('data-n', n + 1)); continue; }
+      let n = 0;
+      for (const p of capi) {
+        const k = t.indexOf(p) + 1;
+        t.splice(k, 1, ...t[k].content.split('\n').flatMap((verso) => {
+          const apre = new st.Token('verso_open', 'span', 1), testo = new st.Token('inline', '', 0), chiude = new st.Token('verso_close', 'span', -1);
+          apre.attrSet('class', 'verso');
+          if (++n % 5 === 0) apre.attrSet('data-n', n);
+          Object.assign(testo, { content: verso.trim(), children: [], level: t[k].level, map: t[k].map });
+          return [apre, testo, chiude];
+        }));
+      }
+    }
+  });
+
+  // le note di un testo stanno sotto il testo, non in fondo alla lezione
+  md.core.ruler.after('footnote_tail', 'note_vicine', (st) => {
+    const t = st.tokens;
+    const b = t.findIndex((k) => k.type === 'footnote_block_open');
+    if (b < 0) return;
+    const voci = new Map();
+    for (let i = b + 1, da = i; i < t.length; i++) {
+      if (t[i].type === 'footnote_open') da = i;
+      if (t[i].type === 'footnote_close') voci.set(t[da].meta.id, t.slice(da, i + 1));
+    }
+    const tutte = voci.size, esce = [];
+    for (let i = 0; i < b; i++) {
+      esce.push(t[i]);
+      if (!dentro(t[i])) continue;
+      const f = fine(t, i), sue = [];
+      for (const k of t.slice(i + 1, f)) {
+        esce.push(k);
+        for (const c of k.children || []) if (c.type === 'footnote_ref' && voci.has(c.meta.id)) { sue.push(...voci.get(c.meta.id)); voci.delete(c.meta.id); }
+      }
+      if (sue.length) esce.push(new st.Token('glosse_open', '', 1), ...sue, new st.Token('glosse_close', '', -1));
+      i = f - 1;
+    }
+    if (voci.size === tutte) return;
+    if (voci.size) esce.push(t[b], ...[...voci.values()].flat(), t.at(-1));
+    // gli elenchi ora sono più d'uno: ogni nota tiene il numero che ha nel testo
+    for (const k of esce) if (k.type === 'footnote_open') k.attrSet('value', k.meta.id + 1);
+    st.tokens = esce;
+  });
+  md.renderer.rules.glosse_open = () => '<section class="glosse"><p class="etichetta">Note</p><ol>\n';
+  md.renderer.rules.glosse_close = () => '</ol></section>\n';
+}
+
 /* ---------- Test di autovalutazione ---------- */
 export function leggiTest(testo) {
   const domande = [];
@@ -224,7 +301,7 @@ function test(testo, titolo, env, md) {
 /* ---------- Montaggio ---------- */
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false });
 md.linkify.set({ fuzzyEmail: false, fuzzyLink: false });
-md.use(formule).use(evidenzia).use(note).use(citazioni).use(blocchi).use(riquadri);
+md.use(formule).use(evidenzia).use(note).use(citazioni).use(blocchi).use(riquadri).use(testi);
 md.renderer.rules.footnote_block_open = () => '<section class="note"><h2>Note</h2><ol>\n';
 
 const recinto = md.renderer.rules.fence;
@@ -242,8 +319,8 @@ md.renderer.rules.fence = (t, i, o, env, self) => {
 };
 
 /* ---------- Approfondimenti ---------- */
-function perApprofondire(elenco, env) {
-  const voci = elenco.map(({ opera, titolo, url, nota }) => {
+function voci(elenco, env) {
+  return elenco.map(({ opera, titolo, url, nota }) => {
     const n = nota ? `<p>${riga(md, nota, env)}</p>` : '';
     if (opera) {
       const v = env.bib.get(opera);
@@ -255,9 +332,12 @@ function perApprofondire(elenco, env) {
     try { sito = new URL(url).hostname.replace(/^www\./, ''); } catch { /* indirizzo incompleto */ }
     return `<li><span class="che"><a href="${esc(url)}" rel="noopener">${esc(titolo || sito || url)}</a>${titolo && sito ? ` <small>${esc(sito)}</small>` : ''}</span>${n}</li>`;
   }).join('');
-  if (!voci) return '';
+}
+function perApprofondire(elenco, env) {
+  const html = voci(elenco, env);
+  if (!html) return '';
   env.indice.push({ id: 'per-approfondire', testo: 'Per approfondire', html: 'Per approfondire' });
-  return `<section class="approfondimenti"><h2 id="per-approfondire">Per approfondire</h2><ul>${voci}</ul></section>\n`;
+  return `<section class="approfondimenti"><h2 id="per-approfondire">Per approfondire</h2><ul>${html}</ul></section>\n`;
 }
 
 /**
@@ -279,4 +359,7 @@ export function rendi(testo, { bib = new Map(), risolvi = (s) => s, approfondime
     opere: opere.map((v) => ({ chiave: v.chiave, html: formatta(v) })),
   };
 }
+/** Le voci della pagina Risorse: siti con titolo, indirizzo e una nota facoltativa */
+export const rendiRisorse = (elenco, { bib = new Map(), risolvi = (s) => s } = {}) =>
+  voci(elenco, { bib, risolvi, citati: new Set(), mancanti: new Set() });
 export const rendiRiga = (s) => md.renderInline(s || '', { bib: new Map(), risolvi: (x) => x, citati: new Set(), mancanti: new Set() });

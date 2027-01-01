@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { risorse } from '../lib/contenuti.js';
+---
+<Base titolo="Risorse">
+  <section class="largo pagina">
+    <h1>Risorse</h1>
+    <div class="prosa">
+      {risorse ? <section class="approfondimenti"><ul set:html={risorse} /></section> : <p>Non ci sono ancora risorse.</p>}
+    </div>
+  </section>
+</Base>

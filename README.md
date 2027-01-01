@@ -34,13 +34,17 @@ Accanto al titolo la home può mostrare un'immagine, per esempio la tua foto o q
 
 Il menu **Lezioni**, presente in ogni pagina, le raccoglie tutte per classe, disciplina e percorso. Classe e disciplina si indicano nel percorso: per stare insieme devono essere scritte esattamente allo stesso modo. Ogni percorso ha anche una pagina sua.
 
+La pagina **Info** contiene le informazioni generali, la pagina **Risorse** i collegamenti ad altri siti. Si scrivono nella scheda **Sito** e stanno in `contenuti/sito.json`: `info` è un testo in Markdown, `risorse` un elenco di voci con `titolo`, `url` e `nota` (facoltativa).
+
+Sul telefono il menu si apre con un solo tasto: prima le lezioni, poi la bibliografia e, in fondo, Risorse e Info.
+
 ## Dove stanno le cose
 
 | | |
 |---|---|
 | `contenuti/lezioni/*.md` | una lezione per file |
 | `contenuti/bibliografia.bib` | le opere, in BibTeX (va bene l'esportazione di Zotero) |
-| `contenuti/sito.json` | titolo, nome nell'intestazione, docente, scuola, immagine, lezioni in home, percorsi |
+| `contenuti/sito.json` | titolo, nome nell'intestazione, docente, scuola, immagine, lezioni in home, percorsi, pagine Info e Risorse |
 | `public/immagini/` | le immagini |
 | `public/documenti/` | i PDF |
 
@@ -76,6 +80,21 @@ Il testo è Markdown. Ogni titolo `##` apre una nuova schermata nella vista per 
 > Il testo citato.
 > — @dewey1971, p. 12
 ```
+
+**Testi da leggere.** Un brano intero, con titolo, introduzione facoltativa e fonte. I paragrafi sono numerati, per ritrovarli in classe. Con `versi` al posto di `testo` si conservano gli a capo e si numera un verso ogni cinque. Le note scritte con `^[…]` o `[^1]` stanno subito sotto il brano:
+
+```
+::: testo L'oracolo
+Socrate parla ai giudici.
+
+> Il primo paragrafo, con una parola^[La spiegazione.] difficile.
+>
+> Il secondo paragrafo.
+> — @platone, 21b
+:::
+```
+
+Il sito è pubblico: i brani lunghi devono essere liberi da diritti, traduzione compresa.
 
 **Immagini.** `![descrizione](file.jpg "Didascalia")`, su una riga a sé.
 
@@ -128,11 +147,11 @@ Rifai il test.
 
 ## In classe
 
-**Mostra in classe** apre la lezione a tutto schermo, una sezione alla volta. Si avanza con le frecce, con il telecomando o scorrendo col dito; Esc per uscire. Le mappe mentali partono chiuse e si aprono un ramo alla volta. L'indirizzo di una lezione seguito da `#in-classe` la apre già così.
+**Presenta**, in cima a ogni lezione, la apre a tutto schermo, una sezione alla volta. Si avanza con le frecce, con il telecomando o scorrendo col dito; Esc per uscire. Le mappe mentali partono chiuse e si aprono un ramo alla volta. L'indirizzo di una lezione seguito da `#in-classe` la apre già così.
 
 ## In PDF
 
-**Salva in PDF**, in cima a ogni lezione, apre la finestra di stampa del browser: come destinazione scegli «Salva come PDF». Su iPhone si passa da «Condividi».
+Per avere una lezione in PDF usa il comando **Stampa** del browser e come destinazione scegli «Salva come PDF». Su iPhone si passa da «Condividi».
 
 I video diventano collegamenti e le mappe sono tutte aperte. I test escono vuoti, con le soluzioni in fondo su una pagina a parte, che puoi non distribuire. Nelle domande aperte compare ciò che lo studente ha scritto, oppure lo spazio per scrivere. Accanto ai collegamenti si legge l'indirizzo.
 

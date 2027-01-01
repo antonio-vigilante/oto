@@ -5,7 +5,7 @@ const html = document.documentElement;
 const prosa = document.querySelector('.prosa');
 attiva(document.querySelector('.corpo'));
 ricorda(prosa);
-stampa(prosa, document.querySelector('.salva-pdf'));
+stampa(prosa);
 
 /* Una sezione per ogni titolo di secondo livello */
 let dia = null;

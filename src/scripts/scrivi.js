@@ -234,7 +234,7 @@ document.addEventListener('visibilitychange', () => document.hidden && salvaAdes
 const STRUMENTI = [
   ['Titolo', () => riga('## ')], ['<b>G</b>', () => avvolgi('**'), 'Grassetto'], ['<i>C</i>', () => avvolgi('*'), 'Corsivo'], ['<mark>E</mark>', () => avvolgi('=='), 'Evidenzia'],
   // da qui in poi stanno sotto «Aggiungi»
-  ['Fonte @', fonte], ['Citazione', citazione], ['Immagine', immagine], ['PDF', documento], ['Video', video],
+  ['Fonte @', fonte], ['Citazione', citazione], ['Testo', lettura], ['Immagine', immagine], ['PDF', documento], ['Video', video],
   ['Mappa mentale', () => mappa('mappa')], ['Mappa concettuale', () => mappa('concetti')], ['Formula', scriviFormula], ['Test', domanda], ['Riquadro', riquadro], ['Elenco', () => riga('- ')],
 ];
 const IN_VISTA = 4;
@@ -298,40 +298,46 @@ function apriLezione(id) {
   anteprima();
   scrollTo(0, 0);
 }
+const nomeSito = (x) => `<strong>${esc(x.titolo || x.url)}</strong><small>${esc(x.url)}</small>`;
+const righeAppro = (a, nome) => (a.length ? `<ul class="righe">${a.map((x, i) => `<li class="voce-appro"><button type="button" data-m="${i}">${nome(x)}</button>${i ? `<button type="button" class="secondario" data-sposta="${i}" aria-label="Sposta in alto">↑</button>` : ''}</li>`).join('')}</ul>` : '');
+/** I tasti di un elenco di letture e siti: sposta, aggiungi un sito, modifica o togli */
+async function toccaAppro(b, a, cambia, nota) {
+  if (b.dataset.sposta) { const i = +b.dataset.sposta; a.splice(i - 1, 0, ...a.splice(i, 1)); return cambia(); }
+  if (b.dataset.n === 'sito') {
+    const x = await modificaAppro({ titolo: '', url: '', nota: '' }, true, nota);
+    if (x) { a.push(x); cambia(); }
+  } else if (b.dataset.m) {
+    const i = +b.dataset.m, x = await modificaAppro(a[i], false, nota);
+    if (x) { x.togli ? a.splice(i, 1) : (a[i] = x); cambia(); }
+  }
+}
 /* Approfondimenti: letture dalla bibliografia e siti, in fondo alla lezione */
 function vediAppro(l) {
   const a = l.approfondimenti ||= []; // le modifiche salvate prima di questa funzione non hanno il campo
   $('#appro summary').textContent = a.length ? `Approfondimenti (${a.length})` : 'Approfondimenti';
   const nome = (x) => {
-    if (!x.opera) return `<strong>${esc(x.titolo || x.url)}</strong><small>${esc(x.url)}</small>`;
+    if (!x.opera) return nomeSito(x);
     const v = st.bib.get(x.opera);
     return v ? `<strong>${esc(v.titolo)}</strong><small>${esc(v.breve)} ${esc(v.anno)}</small>` : `<strong>@${esc(x.opera)}</strong><small>Manca in bibliografia</small>`;
   };
   $('#appro > div').innerHTML = `<p class="aiuto">Letture e siti per chi vuole saperne di più. Compaiono in fondo alla lezione, sotto «Per approfondire».</p>
-    ${a.length ? `<ul class="righe">${a.map((x, i) => `<li class="voce-appro"><button type="button" data-m="${i}">${nome(x)}</button>${i ? `<button type="button" class="secondario" data-su="${i}" aria-label="Sposta in alto">↑</button>` : ''}</li>`).join('')}</ul>` : ''}
+    ${righeAppro(a, nome)}
     <p><button type="button" class="secondario" data-n="opera">Aggiungi una lettura</button> <button type="button" class="secondario" data-n="sito">Aggiungi un sito</button></p>`;
   const cambia = () => { segnaSporca(l.id); if (st.id === l.id) { vediAppro(l); anteprima(); } };
   $('#appro > div').onclick = async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.su) { const i = +b.dataset.su; a.splice(i - 1, 0, ...a.splice(i, 1)); return cambia(); }
     if (b.dataset.n === 'opera') {
       const opera = await scegliOpera('Aggiungi una lettura');
       const x = opera && (await modificaAppro({ opera, nota: '' }, true));
       if (x) { a.push(x); cambia(); }
-    } else if (b.dataset.n === 'sito') {
-      const x = await modificaAppro({ titolo: '', url: '', nota: '' }, true);
-      if (x) { a.push(x); cambia(); }
-    } else if (b.dataset.m) {
-      const i = +b.dataset.m, x = await modificaAppro(a[i]);
-      if (x) { x.togli ? a.splice(i, 1) : (a[i] = x); cambia(); }
-    }
+    } else toccaAppro(b, a, cambia);
   };
 }
-async function modificaAppro(x, nuovo) {
+async function modificaAppro(x, nuovo, [etichetta, aiuto] = ['Perché leggerlo', 'Facoltativo: una o due righe, per esempio quali pagine.']) {
   const v = x.opera && st.bib.get(x.opera);
   const d = await finestra(x.opera ? 'Lettura' : 'Sito', (x.opera ? `<p>${v ? formatta(v) : '@' + esc(x.opera)}</p>` : campo('Indirizzo', 'url', x.url, 'required inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://…"') + campo('Titolo', 'titolo', x.titolo, 'required')) +
-    area('Perché leggerlo', 'nota', x.nota, 3, '', 'Facoltativo: una o due righe, per esempio quali pagine.') + (nuovo ? '' : '<button type="button" class="secondario pericolo" data-togli>Togli</button>'), {
+    area(etichetta, 'nota', x.nota || '', 3, '', aiuto) + (nuovo ? '' : '<button type="button" class="secondario pericolo" data-togli>Togli</button>'), {
     conferma: nuovo ? 'Aggiungi' : 'Salva',
     apri: (f, chiudi) => { const t = $('[data-togli]', f); if (t) t.onclick = () => chiudi({ togli: true }); },
   });
@@ -438,14 +444,31 @@ async function fonte() {
   const testo = d.get('f') === 'g' ? `[@${k}${dove ? `, ${dove}` : ''}]` : `@${k}${dove ? ` [${dove}]` : ''}`;
   inserisci((a && !/[\s(]$/.test(area_.value.slice(0, a)) ? ' ' : '') + testo, a, b);
 }
+const sceltaFonte = () => `<label class="campo"><span>Fonte</span><select name="k"><option value="">Scrivo io la fonte</option>${[...st.bib.values()].map((v) => `<option value="${esc(v.chiave)}">${esc(v.breve)} ${esc(v.anno)}, ${esc(v.titolo)}</option>`).join('')}</select></label>`;
+const firmaDi = (d) => [d.get('k') && '@' + d.get('k'), d.get('dove').trim()].filter(Boolean).join(', ');
 async function citazione() {
   const scelto = area_.value.slice(area_.selectionStart, area_.selectionEnd);
-  const opzioni = [...st.bib.values()].map((v) => `<option value="${esc(v.chiave)}">${esc(v.breve)} ${esc(v.anno)}, ${esc(v.titolo)}</option>`).join('');
-  const d = await finestra('Citazione', `${area('Testo', 'testo', scelto, 5, 'required')}<label class="campo"><span>Fonte</span><select name="k"><option value="">Scrivo io la fonte</option>${opzioni}</select></label>${campo('Pagina, oppure fonte per esteso', 'dove', '', 'placeholder="p. 12"')}`);
+  const d = await finestra('Citazione', `${area('Testo', 'testo', scelto, 5, 'required')}${sceltaFonte()}${campo('Pagina, oppure fonte per esteso', 'dove', '', 'placeholder="p. 12"')}`);
   if (!d) return;
-  const k = d.get('k'), dove = d.get('dove').trim();
-  const f = [k && '@' + k, dove].filter(Boolean).join(', ');
+  const f = firmaDi(d);
   blocco(d.get('testo').trim().split('\n').map((r) => `> ${r}`.trimEnd()).join('\n') + (f ? `\n> — ${f}` : ''));
+}
+/** Un brano da leggere per intero: numerato, con la fonte e le note subito sotto */
+async function lettura() {
+  const scelto = area_.value.slice(area_.selectionStart, area_.selectionEnd);
+  const d = await finestra('Testo da leggere', `<label class="campo"><span>Tipo</span><select name="tipo"><option value="testo">Prosa: si numerano i paragrafi</option><option value="versi">Versi: si numerano ogni cinque</option></select></label>
+    ${campo('Titolo', 'titolo')}${area('Introduzione', 'intro', '', 3, '', 'Facoltativa: due righe per dire da dove viene il brano.')}
+    ${area('Testo', 'testo', scelto, 9, 'required', 'Una riga vuota separa i paragrafi, o le strofe. Per spiegare una parola scrivi subito dopo ^[la spiegazione].')}
+    ${sceltaFonte()}${campo('Pagina, oppure fonte per esteso', 'dove', '', 'required placeholder="p. 12"')}
+    <p class="aiuto">Il sito è pubblico: i brani lunghi devono essere liberi da diritti, traduzione compresa.</p>`, {
+    apri: (f) => { $('[name=k]', f).onchange = (e) => ($('[name=dove]', f).required = !e.target.value); },
+  });
+  if (!d) return;
+  // ciò che nel brano sembra un comando (un elenco, un titolo) resta testo
+  const riparo = (r) => r.trim().replace(/^(?:[-+*](?= )|#(?=#* )|>|[-=]+$)/, '\\$&').replace(/^(\d+)([.)])(?= )/, '$1\\$2');
+  const brano = d.get('testo').trim().split('\n').map((r) => `> ${riparo(r)}`.trimEnd()).join('\n');
+  const intro = d.get('intro').trim();
+  blocco(`::: ${d.get('tipo')}${d.get('titolo').trim() ? ' ' + d.get('titolo').trim() : ''}\n${intro ? intro + '\n\n' : ''}${brano}\n> — ${firmaDi(d)}\n:::`);
 }
 async function video() {
   const d = await finestra('Video da YouTube', campo('Indirizzo', 'url', '', 'type="url" required placeholder="https://youtu.be/…"') + campo('Titolo', 'titolo', '', '', 'È ciò che si legge prima di avviare il video.'));
@@ -787,7 +810,7 @@ async function modificaVoce(chiave) {
   });
   if (!d) return null;
   if (d.togli) {
-    const usi = [...st.lezioni.values()].filter((l) => new RegExp(`@${chiave.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d_])`, 'u').test(l.testo) || l.approfondimenti?.some((a) => a.opera === chiave));
+    const usi = [...st.lezioni.values(), { titolo: 'Info', testo: st.sito.info || '' }].filter((l) => new RegExp(`@${chiave.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d_])`, 'u').test(l.testo) || l.approfondimenti?.some((a) => a.opera === chiave));
     if (usi.length && !(await chiediConferma('È citata', `Quest'opera è citata in ${usi.map((l) => `«${esc(l.titolo)}»`).join(', ')}. Se la togli, quei riferimenti resteranno vuoti.`, 'Togli comunque'))) return null;
     cambiaBib((st.bibTesto.slice(0, v.inizio).trimEnd() + '\n\n' + st.bibTesto.slice(v.fine).trimStart()).trim() + '\n');
     return true;
@@ -823,6 +846,15 @@ function scartaImmagineHome() {
   if (st.immagini.delete(st.sito.immagine)) scorda('img:' + st.sito.immagine);
   st.sito.immagine = st.sito.immagineAlt = '';
 }
+function vediRisorse() {
+  const a = st.sito.risorse ||= [], dove = $('#risorse');
+  if (!dove) return;
+  dove.innerHTML = `${righeAppro(a, nomeSito)}<p><button type="button" class="secondario" data-n="sito">Aggiungi un sito</button></p>`;
+  dove.onclick = (e) => {
+    const b = e.target.closest('button');
+    if (b) toccaAppro(b, a, () => { toccaSito(); vediRisorse(); }, ['Descrizione', 'Facoltativa: una o due righe su che cosa si trova nel sito.']);
+  };
+}
 function vediSito() {
   const s = st.sito;
   const tocca = toccaSito;
@@ -833,6 +865,10 @@ function vediSito() {
     ${s.immagine ? `<img class="immagine-home" src="${esc(risolvi(s.immagine))}" alt="${esc(s.immagineAlt || '')}">${campo('Descrizione dell\'immagine', 'immagineAlt', s.immagineAlt || '', '', 'Per chi non può vederla.')}` : ''}
     <p><button type="button" class="secondario" id="immagine-home">${s.immagine ? 'Cambia immagine' : 'Aggiungi un\'immagine'}</button>${s.immagine ? ' <button type="button" class="secondario pericolo" id="togli-immagine">Togli</button>' : ''}</p>
     ${campo('Scuola', 'scuola', s.scuola || '', '', 'Per esempio: Liceo Statale Maria Montessori, Roma.')}${campo('Sito della scuola', 'sitoScuola', s.sitoScuola || '', 'inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://"', 'Facoltativo: il nome della scuola diventa un collegamento.')}
+    <h2>Info</h2><p class="aiuto">La pagina con le informazioni generali: chi sei, a chi serve il sito, come contattarti.</p>
+    ${area('Testo della pagina', 'info', s.info || '', 8, '', 'Una riga vuota separa i paragrafi. «## » all\'inizio della riga fa un titolo, «- » un elenco; un collegamento si scrive [testo](https://…).')}
+    <p><button type="button" class="secondario" id="vedi-info">Anteprima</button></p>
+    <h2>Risorse</h2><p class="aiuto">La pagina con i collegamenti ad altri siti.</p><div id="risorse"></div>
     <h2>In home</h2><p class="aiuto">Le lezioni su cui stai lavorando con le classi. Le altre restano nel menu «Lezioni».</p>
     <div id="in-home">${s.percorsi.map((p) => [...st.lezioni.values()].filter((l) => l.percorso === p.id).sort((a, b) => a.ordine - b.ordine).map((l) =>
       `<label class="spunta"><input type="checkbox" value="${esc(l.id)}" ${s.home.includes(l.id) ? 'checked' : ''}><span>${esc(l.titolo)}<small>${esc([p.titolo, p.classe].filter(Boolean).join(', '))}${l.bozza ? ', bozza' : ''}</small></span></label>`).join('')).join('')}</div>
@@ -844,6 +880,8 @@ function vediSito() {
       <button type="button" class="secondario" data-su ${i ? '' : 'disabled'}>Sposta in alto</button> <button type="button" class="secondario pericolo" data-via>Togli</button></fieldset>`).join('')}
     <button type="button" class="secondario" id="altro">Aggiungi un percorso</button></div>`;
   $('#pubblica').onclick = () => manda();
+  $('#vedi-info').onclick = () => finestra('Info', `<div class="prosa">${rendi(s.info || '', { bib: st.bib, risolvi }).html || '<p class="aiuto">La pagina è ancora vuota.</p>'}</div>`, { conferma: '', annulla: 'Chiudi' });
+  vediRisorse();
   $('#immagine-home').onclick = immagineHome;
   if (s.immagine) $('#togli-immagine').onclick = () => { scartaImmagineHome(); tocca(); vediSito(); };
   $('.stretta').oninput = (e) => {

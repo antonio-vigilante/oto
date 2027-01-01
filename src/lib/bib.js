@@ -157,7 +157,7 @@ export function formatta(v) {
   if (c.pages) pezzi.push(`${/[–-]/.test(c.pages) ? 'pp.' : 'p.'} ${t('pages').replace(/-/g, '–')}`);
   let s = pezzi.join(', ');
   if (c.origyear || c.origdate) s += ` (ed. or. ${t('origyear') || t('origdate')})`;
-  s += '.';
+  if (!s.endsWith('.')) s += '.';
   if (c.note) s += ` ${t('note')}.`;
   if (c.doi) s += ` ${link('https://doi.org/' + c.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//, ''))}`;
   else if (/^https?:\/\//.test(c.url || '')) s += ` ${link(c.url)}`;

@@ -19,6 +19,22 @@ Una lezione è fatta di sezioni, e ogni titolo ne apre una nuova. Dentro puoi sc
 Serve a mettere in evidenza una definizione. Ce ne sono altri tre: per le attività, per la classe e per il lavoro a casa.
 :::
 
+## Un testo da leggere
+
+::: versi L'infinito
+Un testo ha un titolo, un'introduzione, la fonte e le note. Nelle poesie si numera un verso ogni cinque, nella prosa ogni paragrafo.
+
+> Sempre caro mi fu quest'ermo^[Solitario.] colle,
+> e questa siepe, che da tanta parte
+> dell'ultimo orizzonte il guardo^[Lo sguardo.] esclude.
+> Ma sedendo e mirando, interminati
+> spazi di là da quella, e sovrumani
+> silenzi, e profondissima quiete
+> io nel pensier mi fingo; ove per poco
+> il cor non si spaura.
+> — Giacomo Leopardi, *L'infinito*, vv. 1-8
+:::
+
 ## Un'immagine
 
 ![Un foglio con righe di testo, due delle quali evidenziate](foglio.svg "Sotto l'immagine può esserci una didascalia.")

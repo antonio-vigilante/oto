@@ -21,7 +21,7 @@ const { l, p, n, prima, dopo } = Astro.props;
         {l.obiettivi.length > 0 && (
           <div class="obiettivi"><h2>Alla fine saprai</h2><ul>{l.obiettivi.map((o) => <li>{o[0].toLowerCase() + o.slice(1)}</li>)}</ul></div>
         )}
-        <div class="azioni"><button type="button" class="pulsante proietta">Mostra in classe</button><button type="button" class="pulsante salva-pdf">Salva in PDF</button></div>
+        <div class="azioni"><button type="button" class="pulsante proietta">Presenta</button></div>
         <p class="stampa provenienza">{[sito.titolo, sito.docente, sito.scuola].filter(Boolean).join(', ')}<br /><span></span></p>
       </div>
     </header>

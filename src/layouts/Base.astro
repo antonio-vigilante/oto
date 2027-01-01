@@ -7,6 +7,7 @@ import '../styles/sito.css';
 import Menu from '../components/Menu.astro';
 import { sito, via } from '../lib/contenuti.js';
 const { titolo, descrizione = sito.descrizione, nudo = false, classe } = Astro.props;
+const altre = [['Bibliografia', via('/bibliografia/')], ['Risorse', via('/risorse/')], ['Info', via('/info/')]];
 const ritorno = import.meta.env.PUBLIC_OTO_RITORNO; // solo per il sito di presentazione di Oto
 ---
 <!doctype html>
@@ -29,10 +30,12 @@ const ritorno = import.meta.env.PUBLIC_OTO_RITORNO; // solo per il sito di prese
         {ritorno && <p class="ritorno"><span class="largo">Questo è un sito d'esempio. <a href={ritorno}>Torna a Oto</a></span></p>}
         <header class="largo barra">
           <a class="nome" href={via('/')}>{(sito.intestazione || '').trim() || sito.titolo}</a>
-          <nav aria-label="Sito"><button type="button" popovertarget="menu">Lezioni</button><a href={via('/bibliografia/')}>Bibliografia</a></nav>
+          <nav aria-label="Sito"><button type="button" popovertarget="menu">Lezioni</button>{altre.map(([nome, u]) => <a href={u}>{nome}</a>)}</nav>
+          <button type="button" class="hamburger" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg></button>
         </header>
-        <div id="menu" popover aria-label="Tutte le lezioni">
-          <div class="largo"><div class="testa-menu"><p>Lezioni</p><button type="button" class="pulsante" popovertarget="menu" popovertargetaction="hide">Chiudi</button></div><Menu classe={classe} /></div>
+        <div id="menu" popover aria-label="Menu">
+          <div class="largo"><div class="testa-menu"><p>Lezioni</p><button type="button" class="pulsante" popovertarget="menu" popovertargetaction="hide">Chiudi</button></div><Menu classe={classe} />
+            <nav class="altre" aria-label="Altre pagine">{altre.map(([nome, u]) => <a href={u}>{nome}</a>)}</nav></div>
         </div>
         <main id="contenuto"><slot /></main>
         <footer class="pie" style={sito.docente ? undefined : 'border: 0'}><div class="largo"><span>{sito.docente}</span></div></footer>

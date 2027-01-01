@@ -53,7 +53,7 @@ function prepara(prosa) {
   document.querySelector('.provenienza span').textContent = location.origin + location.pathname;
 }
 
-export function stampa(prosa, pulsante) {
+export function stampa(prosa) {
   const html = document.documentElement;
   let inClasse = false;
   addEventListener('beforeprint', () => {
@@ -63,15 +63,4 @@ export function stampa(prosa, pulsante) {
     html.classList.remove('in-classe');
   });
   addEventListener('afterprint', () => { if (inClasse) html.classList.add('in-classe'); inClasse = false; });
-  pulsante.addEventListener('click', async () => {
-    prepara(prosa);
-    // le immagini più in basso si caricano solo scorrendo: qui si aspettano, ma non per sempre
-    const mancano = [...prosa.querySelectorAll('img')].filter((i) => !i.complete);
-    if (mancano.length) {
-      pulsante.disabled = true;
-      await Promise.race([Promise.allSettled(mancano.map((i) => i.decode())), new Promise((ok) => setTimeout(ok, 5000))]);
-      pulsante.disabled = false;
-    }
-    print();
-  });
 }

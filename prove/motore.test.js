@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { archivio, formatta, leggiBib, scriviVoce } from '../src/lib/bib.js';
-import { cartellaDi, rendi, youtube, leggiTest } from '../src/lib/rendi.js';
+import { cartellaDi, rendi, rendiRisorse, youtube, leggiTest } from '../src/lib/rendi.js';
 import { leggiLezione, scriviLezione } from '../src/lib/lezione.js';
 import { leggiAlbero } from '../src/lib/mappe.js';
 
@@ -90,4 +90,22 @@ test('formule', () => {
   const t = r('## Il caso $x^2$').indice[0];
   assert.equal(t.id, 'il-caso-x-2');
   assert.match(t.html, /^Il caso <span class="katex"/);
+});
+test('risorse: titolo, sito e nota; gli indirizzi non web non diventano collegamenti', () => {
+  assert.equal(rendiRisorse([{ titolo: 'Treccani', url: 'https://www.treccani.it/', nota: 'Una *enciclopedia*.' }]),
+    '<li><span class="che"><a href="https://www.treccani.it/" rel="noopener">Treccani</a> <small>treccani.it</small></span><p>Una <em>enciclopedia</em>.</p></li>');
+  assert.doesNotMatch(rendiRisorse([{ titolo: 'No', url: 'javascript:alert(1)' }]), /<a/);
+  assert.equal(rendiRisorse([]), '');
+});
+test('testi da leggere: paragrafi e versi numerati, note sotto il testo', () => {
+  const p = r('Prima[^a].\n\n::: testo Titolo\nIntro.\n\n> Uno^[Glossa].\n>\n> Due.\n> — @x, p. 1\n:::\n\n[^a]: In fondo.').html;
+  assert.match(p, /<section class="testo testo"><p class="etichetta">Testo<\/p><p class="titolo">Titolo<\/p>\s*<p>Intro\.<\/p>/);
+  assert.match(p, /<p data-n="1">Uno[\s\S]*<p data-n="2">Due\.<\/p>/);
+  assert.match(p, /<section class="glosse">[\s\S]*value="2"[\s\S]*Glossa[\s\S]*<\/section>\s*<\/section>[\s\S]*<section class="note">[\s\S]*value="1"[\s\S]*In fondo/);
+  assert.equal(p.match(/Glossa/g).length, 1);
+  const v = r('::: versi\n> a\n> *b*\n>\n> c\n> d\n> e\n> — Anonimo\n:::').html;
+  assert.equal(v.match(/class="verso"/g).length, 5);
+  assert.match(v, /<span class="verso" data-n="5">e<\/span><\/p>/);
+  assert.match(v, /<figcaption>Anonimo<\/figcaption>/);
+  assert.doesNotMatch(r('::: testo\n> solo\n:::').html, /data-n|glosse/);
 });

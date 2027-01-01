@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import stileFormule from 'katex/dist/katex.min.css?url'; // solo se la pagina ne contiene
+import { info } from '../lib/contenuti.js';
+---
+<Base titolo="Info">
+  {info.html.includes('class="katex') && <link slot="testa" rel="stylesheet" href={stileFormule} />}
+  <section class="largo pagina">
+    <h1>Info</h1>
+    <div class="prosa">
+      {info.html.trim() ? <Fragment set:html={info.html} /> : <p>Questa pagina è ancora vuota.</p>}
+      {info.opere.length > 0 && (
+        <section class="opere"><h2>Opere citate</h2><ul class="voci">{info.opere.map((o) => <li id={`rif-${o.chiave}`}><span class="voce" set:html={o.html} /></li>)}</ul></section>
+      )}
+    </div>
+  </section>
+  <script>
+    import { attiva } from '../scripts/interattivi.js';
+    attiva(document.querySelector('.prosa'));
+  </script>
+</Base>

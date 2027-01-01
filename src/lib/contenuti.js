@@ -3,7 +3,7 @@ import sitoGrezzo from '../../contenuti/sito.json?raw';
 import bibGrezza from '../../contenuti/bibliografia.bib?raw';
 import { archivio } from './bib.js';
 import { leggiLezione } from './lezione.js';
-import { cartellaDi, rendi } from './rendi.js';
+import { cartellaDi, rendi, rendiRisorse } from './rendi.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 /** Indirizzo interno, valido anche quando il sito sta in una sottocartella */
@@ -24,6 +24,11 @@ export const lezioni = Object.entries(file)
     for (const k of r.mancanti) console.warn(`[bibliografia] «${l.id}» cita @${k}, che non è in bibliografia.bib`);
     return { ...l, ...r };
   });
+
+/** Le pagine Info e Risorse: nei siti già in uso questi campi possono mancare */
+export const info = rendi(sito.info || '', { bib, risolvi });
+for (const k of info.mancanti) console.warn(`[bibliografia] la pagina Info cita @${k}, che non è in bibliografia.bib`);
+export const risorse = rendiRisorse(sito.risorse || [], { bib, risolvi });
 
 const noti = new Set(sito.percorsi.map((p) => p.id));
 const sciolte = lezioni.filter((l) => !noti.has(l.percorso));
