@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { dove, percorsi, via } from '../../lib/contenuti.js';
+import { rendiRiga } from '../../lib/rendi.js';
 export const getStaticPaths = () => percorsi.map((p) => ({ params: { id: p.id || 'altre-lezioni' }, props: { p } }));
 const { p } = Astro.props;
 ---
@@ -17,7 +18,7 @@ const { p } = Astro.props;
       {p.lezioni.map((l, i) => (
         <li><a href={via(`/lezioni/${l.id}/`)}>
           <span class="n">{i + 1}</span>
-          <span><strong>{l.titolo}</strong>{l.bozza && <em class="bozza">bozza</em>}{l.sommario && <span>{l.sommario}</span>}</span>
+          <span><strong set:html={rendiRiga(l.titolo)} />{l.bozza && <em class="bozza">bozza</em>}{l.sommario && <span set:html={rendiRiga(l.sommario)} />}</span>
         </a></li>
       ))}
     </ol>

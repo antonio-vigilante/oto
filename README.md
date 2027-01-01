@@ -68,11 +68,13 @@ bozza: true                  # non compare sul sito
 ---
 ```
 
+In titolo, sommario e obiettivi valgono `**grassetto**`, `*corsivo*` e `==evidenziato==`. Se scrivi il file a mano, racchiudi fra virgolette un valore che comincia con `*`: `titolo: "*Apologia*, prima parte"`.
+
 ## Che cosa si può scrivere
 
 Il testo è Markdown. Ogni titolo `##` apre una nuova schermata nella vista per la classe. `==parole==` le evidenzia, `[^1]` inserisce una nota.
 
-**Fonti.** `[@dewey1971, p. 12]` diventa (Dewey 1971, p. 12); `@dewey1971 [p. 12]` diventa Dewey (1971, p. 12); `[-@dewey1971]` dà solo l'anno; più fonti si separano con `;`. In fondo alla lezione compaiono da sole le opere citate.
+**Fonti.** `[@dewey1971, p. 12]` diventa (Dewey 1971, p. 12); `@dewey1971 [p. 12]` diventa Dewey 1971, p. 12; `[-@dewey1971]` dà solo l'anno; più fonti si separano con `;`. In fondo alla lezione compaiono da sole le opere citate.
 
 **Citazioni.** L'ultima riga, se comincia con un trattino lungo, è la firma:
 

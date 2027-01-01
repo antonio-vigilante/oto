@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import stileFormule from 'katex/dist/katex.min.css?url'; // solo nelle lezioni che ne contengono
 import { percorsi, sito, via } from '../../lib/contenuti.js';
+import { rendiRiga, senzaSegni } from '../../lib/rendi.js';
 export function getStaticPaths() {
   return percorsi.flatMap((p) => p.lezioni.map((l, i) => ({
     params: { id: l.id },
@@ -9,17 +10,19 @@ export function getStaticPaths() {
   })));
 }
 const { l, p, n, prima, dopo } = Astro.props;
+// l'obiettivo continua la frase «Alla fine saprai»: minuscola la prima lettera, anche dopo un segno come **
+const minuscola = (s) => s.replace(/^[*_=~]*./u, (x) => x.toLowerCase());
 ---
-<Base titolo={l.titolo} descrizione={l.sommario || undefined} classe={p.classe || ''}>
+<Base titolo={senzaSegni(l.titolo)} descrizione={senzaSegni(l.sommario) || undefined} classe={p.classe || ''}>
   {l.html.includes('class="katex') && <link slot="testa" rel="stylesheet" href={stileFormule} />}
   <article data-colore={p.colore}>
     <header class="testata">
       <div class="largo">
         <p class="dove"><a href={p.via}>{p.titolo}</a>, lezione {n}{l.bozza && ' (bozza)'}</p>
-        <h1>{l.titolo}</h1>
-        {l.sommario && <p class="sommario">{l.sommario}</p>}
+        <h1 set:html={rendiRiga(l.titolo)} />
+        {l.sommario && <p class="sommario" set:html={rendiRiga(l.sommario)} />}
         {l.obiettivi.length > 0 && (
-          <div class="obiettivi"><h2>Alla fine saprai</h2><ul>{l.obiettivi.map((o) => <li>{o[0].toLowerCase() + o.slice(1)}</li>)}</ul></div>
+          <div class="obiettivi"><h2>Alla fine saprai</h2><ul>{l.obiettivi.map((o) => <li set:html={rendiRiga(minuscola(o))} />)}</ul></div>
         )}
         <div class="azioni"><button type="button" class="pulsante proietta">Presenta</button></div>
         <p class="stampa provenienza">{[sito.titolo, sito.docente, sito.scuola].filter(Boolean).join(', ')}<br /><span></span></p>
@@ -36,8 +39,8 @@ const { l, p, n, prima, dopo } = Astro.props;
         )}
         {(prima || dopo) && (
           <nav class="vicine" aria-label="Altre lezioni del percorso">
-            {prima && <a href={via(`/lezioni/${prima.id}/`)}><span>Lezione precedente</span><strong>{prima.titolo}</strong></a>}
-            {dopo && <a class="poi" href={via(`/lezioni/${dopo.id}/`)}><span>Lezione successiva</span><strong>{dopo.titolo}</strong></a>}
+            {prima && <a href={via(`/lezioni/${prima.id}/`)}><span>Lezione precedente</span><strong set:html={rendiRiga(prima.titolo)} /></a>}
+            {dopo && <a class="poi" href={via(`/lezioni/${dopo.id}/`)}><span>Lezione successiva</span><strong set:html={rendiRiga(dopo.titolo)} /></a>}
           </nav>
         )}
       </div>

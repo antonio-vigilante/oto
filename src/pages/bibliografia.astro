@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { bib, lezioni, via } from '../lib/contenuti.js';
 import { formatta } from '../lib/bib.js';
+import { rendiRiga } from '../lib/rendi.js';
 const voci = [...bib.values()].map((v) => ({ ...v, html: formatta(v), in: lezioni.filter((l) => l.citati.includes(v.chiave) || l.approfondimenti.some((a) => a.opera === v.chiave)) }));
 ---
 <Base titolo="Bibliografia">
@@ -10,7 +11,7 @@ const voci = [...bib.values()].map((v) => ({ ...v, html: formatta(v), in: lezion
     <ul class="voci">
       {voci.map((v) => (
         <li id={`rif-${v.chiave}`}><span set:html={v.html} />
-          {v.in.length > 0 && <small>In {v.in.map((l, i) => <>{i > 0 && ', '}<a href={via(`/lezioni/${l.id}/`)}>{l.titolo}</a></>)}</small>}
+          {v.in.length > 0 && <small>In {v.in.map((l, i) => <>{i > 0 && ', '}<a href={via(`/lezioni/${l.id}/`)} set:html={rendiRiga(l.titolo)} /></>)}</small>}
         </li>
       ))}
     </ul>

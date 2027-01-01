@@ -1,5 +1,6 @@
 ---
 import { classi, via } from '../lib/contenuti.js';
+import { rendiRiga } from '../lib/rendi.js';
 const { classe } = Astro.props;
 const qui = Astro.url.pathname.replace(/\/$/, '');
 const aperta = classi.some((c) => c.nome === (classe ?? null)) ? classe : classi.length === 1 ? classi[0].nome : null;
@@ -17,7 +18,7 @@ const aperta = classi.some((c) => c.nome === (classe ?? null)) ? classe : classi
                 <a href={p.via}>{p.titolo}</a>
                 <ol>{p.lezioni.map((l) => {
                   const u = via(`/lezioni/${l.id}/`);
-                  return <li><a href={u} aria-current={u.replace(/\/$/, '') === qui ? 'page' : undefined}>{l.titolo}</a></li>;
+                  return <li><a href={u} aria-current={u.replace(/\/$/, '') === qui ? 'page' : undefined} set:html={rendiRiga(l.titolo)} /></li>;
                 })}</ol>
               </div>
             ))}

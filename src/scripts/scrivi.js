@@ -1,6 +1,6 @@
 // Editor delle lezioni: lavora nel browser, conserva le modifiche sul dispositivo
 // e le pubblica su GitHub quando lo decidi tu.
-import { cartellaDi, rendi, slug, youtube } from '../lib/rendi.js';
+import { cartellaDi, rendi, rendiRiga, senzaSegni, slug, youtube } from '../lib/rendi.js';
 import { archivio, esc, formatta, leggiBib, proponiChiave, scriviVoce } from '../lib/bib.js';
 import { COLORI, leggiLezione, scriviLezione } from '../lib/lezione.js';
 import { BIB, CARTELLA, SITO, base64, carica, impronta, provaScrittura, pubblica } from '../lib/github.js';
@@ -193,7 +193,7 @@ function vediLezioni() {
     gruppi.map((p) => {
       const l = di(p);
       return l.length ? `<section data-colore="${esc(p.colore)}"><h2>${esc(p.titolo)}</h2><ul class="righe">${l.map((x) =>
-        `<li><button type="button" data-id="${esc(x.id)}"><strong>${esc(x.titolo)}</strong>${x.bozza ? ' <em class="bozza">bozza</em>' : ''}${st.sito.home.includes(x.id) ? ' <em class="bozza">in home</em>' : ''}${x.sporca ? '<span class="stato">da pubblicare</span>' : ''}</button></li>`).join('')}</ul></section>` : '';
+        `<li><button type="button" data-id="${esc(x.id)}"><strong>${rendiRiga(x.titolo)}</strong>${x.bozza ? ' <em class="bozza">bozza</em>' : ''}${st.sito.home.includes(x.id) ? ' <em class="bozza">in home</em>' : ''}${x.sporca ? '<span class="stato">da pubblicare</span>' : ''}</button></li>`).join('')}</ul></section>` : '';
     }).join('') + (st.lezioni.size ? '' : '<p>Non ci sono ancora lezioni.</p>');
   $('#nuova').onclick = nuovaLezione;
   if ($('#pubblica')) $('#pubblica').onclick = () => manda(...daPubblicare());
@@ -246,8 +246,9 @@ function apriLezione(id) {
   const colore = st.sito.percorsi.find((p) => p.id === l.percorso)?.colore || 'giallo';
   const tasti = STRUMENTI.map(([n, , t], i) => `<button type="button" data-s="${i}" ${t ? `aria-label="${t}" title="${t}"` : ''}>${n}</button>`);
   vista.innerHTML = `<div data-colore="${esc(colore)}" id="lavoro">
-    <div class="testa-vista"><h1>${esc(l.titolo)}</h1></div>
+    <div class="testa-vista"><h1>${rendiRiga(l.titolo)}</h1></div>
     <details class="scheda-lezione"><summary>Impostazioni della lezione</summary><div>
+      <p class="aiuto">In titolo, sommario e obiettivi puoi scrivere **grassetto**, *corsivo* e ==evidenziato==.</p>
       ${campo('Titolo', 'titolo', l.titolo)}
       <div class="due">${sceltaPercorso(l.percorso)}${campo('Posizione nel percorso', 'ordine', l.ordine, 'type="number" inputmode="numeric" min="0"')}${campo('Data', 'data', l.data, 'type="date"')}</div>
       ${area('Sommario', 'sommario', l.sommario, 3)}
@@ -274,7 +275,7 @@ function apriLezione(id) {
     else if (name === 'home') mettiInHome(id, checked);
     else if (name === 'ordine') l.ordine = Number(value) || 0;
     else if (name === 'obiettivi') l.obiettivi = value.split('\n').map((s) => s.trim()).filter(Boolean);
-    else if (name === 'titolo') { l.titolo = value.trim() || id; $('#lavoro h1').textContent = l.titolo; }
+    else if (name === 'titolo') { l.titolo = value.trim() || id; $('#lavoro h1').innerHTML = rendiRiga(l.titolo); }
     else l[name] = value;
     if (name === 'percorso') $('#lavoro').dataset.colore = st.sito.percorsi.find((p) => p.id === value)?.colore || 'giallo';
     salvaTraPoco(id);
@@ -438,7 +439,7 @@ async function fonte() {
   if (!k) return;
   const d = await finestra('Come la citi?', `${campo('Pagina o capitolo', 'dove', '', 'placeholder="p. 12"', 'Facoltativo.')}
     <fieldset class="gruppo"><legend>Forma</legend><label class="spunta"><input type="radio" name="f" value="g" checked><span>Fra parentesi: (${esc(st.bib.get(k).breve)} ${esc(st.bib.get(k).anno)})</span></label>
-    <label class="spunta"><input type="radio" name="f" value="t"><span>Nel discorso: ${esc(st.bib.get(k).breve)} (${esc(st.bib.get(k).anno)})</span></label></fieldset>`);
+    <label class="spunta"><input type="radio" name="f" value="t"><span>Nel discorso: ${esc(st.bib.get(k).breve)} ${esc(st.bib.get(k).anno)}</span></label></fieldset>`);
   if (!d) return;
   const dove = d.get('dove').trim();
   const testo = d.get('f') === 'g' ? `[@${k}${dove ? `, ${dove}` : ''}]` : `@${k}${dove ? ` [${dove}]` : ''}`;
@@ -669,7 +670,7 @@ const occupa = (si) => $$('#pubblica, #elimina').forEach((b) => {
 
 /** Dice che cosa è uscito e che cosa resta: «Pubblica» manda solo la lezione aperta */
 function esito(lezioni, soloBozze, testi) {
-  const nomi = (l) => l.map((x) => `«${x.titolo}»`).join(', ');
+  const nomi = (l) => l.map((x) => `«${senzaSegni(x.titolo)}»`).join(', ');
   const fuori = lezioni.filter((l) => !l.bozza), bozze = lezioni.filter((l) => l.bozza);
   const restano = daPubblicare().map((id) => st.lezioni.get(id)).filter((l) => !lezioni.includes(l));
   const frasi = [];
@@ -711,7 +712,7 @@ async function manda(...ids) {
     }
   }
   if (!scrivi.length) return avvisa('Non c\'è niente da pubblicare.');
-  const messaggio = (soloBozze ? '[skip ci] ' : '') + (lezioni.length > 1 ? `Lezioni: ${lezioni.map((l) => l.titolo).join(', ')}` : lezioni.length ? `Lezione: ${lezioni[0].titolo}` : st.bibSporca ? 'Bibliografia' : 'Impostazioni del sito');
+  const messaggio = (soloBozze ? '[skip ci] ' : '') + (lezioni.length > 1 ? `Lezioni: ${lezioni.map((l) => senzaSegni(l.titolo)).join(', ')}` : lezioni.length ? `Lezione: ${senzaSegni(lezioni[0].titolo)}` : st.bibSporca ? 'Bibliografia' : 'Impostazioni del sito');
   occupa(true);
   try {
     let cambiati = await pubblica(st.conto, { messaggio, scrivi, noti });
@@ -738,10 +739,10 @@ async function manda(...ids) {
 }
 async function elimina(id) {
   const l = st.lezioni.get(id), via = `${CARTELLA}${id}.md`;
-  if (!(await chiediConferma('Eliminare la lezione?', `«${esc(l.titolo)}» sparirà dal sito. ${st.oid[via] ? 'La troverai ancora nella cronologia di GitHub.' : 'Non è mai stata pubblicata: non potrai recuperarla.'}`, 'Elimina'))) return;
+  if (!(await chiediConferma('Eliminare la lezione?', `«${esc(senzaSegni(l.titolo))}» sparirà dal sito. ${st.oid[via] ? 'La troverai ancora nella cronologia di GitHub.' : 'Non è mai stata pubblicata: non potrai recuperarla.'}`, 'Elimina'))) return;
   if (st.conto && st.oid[via]) {
     occupa(true);
-    try { await pubblica(st.conto, { messaggio: `Elimina la lezione: ${l.titolo}`, togli: [via], noti: { [via]: st.oid[via] }, forza: true }); }
+    try { await pubblica(st.conto, { messaggio: `Elimina la lezione: ${senzaSegni(l.titolo)}`, togli: [via], noti: { [via]: st.oid[via] }, forza: true }); }
     catch (e) { occupa(false); return avvisa(e.message, true); }
     delete st.oid[via];
   }
@@ -811,7 +812,7 @@ async function modificaVoce(chiave) {
   if (!d) return null;
   if (d.togli) {
     const usi = [...st.lezioni.values(), { titolo: 'Info', testo: st.sito.info || '' }].filter((l) => new RegExp(`@${chiave.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d_])`, 'u').test(l.testo) || l.approfondimenti?.some((a) => a.opera === chiave));
-    if (usi.length && !(await chiediConferma('È citata', `Quest'opera è citata in ${usi.map((l) => `«${esc(l.titolo)}»`).join(', ')}. Se la togli, quei riferimenti resteranno vuoti.`, 'Togli comunque'))) return null;
+    if (usi.length && !(await chiediConferma('È citata', `Quest'opera è citata in ${usi.map((l) => `«${esc(senzaSegni(l.titolo))}»`).join(', ')}. Se la togli, quei riferimenti resteranno vuoti.`, 'Togli comunque'))) return null;
     cambiaBib((st.bibTesto.slice(0, v.inizio).trimEnd() + '\n\n' + st.bibTesto.slice(v.fine).trimStart()).trim() + '\n');
     return true;
   }
@@ -871,7 +872,7 @@ function vediSito() {
     <h2>Risorse</h2><p class="aiuto">La pagina con i collegamenti ad altri siti.</p><div id="risorse"></div>
     <h2>In home</h2><p class="aiuto">Le lezioni su cui stai lavorando con le classi. Le altre restano nel menu «Lezioni».</p>
     <div id="in-home">${s.percorsi.map((p) => [...st.lezioni.values()].filter((l) => l.percorso === p.id).sort((a, b) => a.ordine - b.ordine).map((l) =>
-      `<label class="spunta"><input type="checkbox" value="${esc(l.id)}" ${s.home.includes(l.id) ? 'checked' : ''}><span>${esc(l.titolo)}<small>${esc([p.titolo, p.classe].filter(Boolean).join(', '))}${l.bozza ? ', bozza' : ''}</small></span></label>`).join('')).join('')}</div>
+      `<label class="spunta"><input type="checkbox" value="${esc(l.id)}" ${s.home.includes(l.id) ? 'checked' : ''}><span>${rendiRiga(l.titolo)}<small>${esc([p.titolo, p.classe].filter(Boolean).join(', '))}${l.bozza ? ', bozza' : ''}</small></span></label>`).join('')).join('')}</div>
     <datalist id="classi">${gia('classe')}</datalist><datalist id="discipline">${gia('disciplina')}</datalist>
     <h2>Percorsi</h2><p class="aiuto">Ogni percorso raccoglie una serie di lezioni, ha un colore e una pagina sua. Classe e disciplina ordinano il menu: scrivile sempre allo stesso modo.</p>
     ${s.percorsi.map((p, i) => `<fieldset class="percorso-mod" data-i="${i}" data-colore="${esc(p.colore)}">${campo('Titolo', 'titolo', p.titolo)}

@@ -78,7 +78,7 @@ function citazioni(md) {
     if (!gruppo) {
       const { chiave, dove } = voci[0];
       const v = cita(env, chiave);
-      return v ? ancora(chiave, `${esc(v.breve)} (${esc(v.anno)}${dove ? `, ${esc(dove)}` : ''})`) : manca(chiave);
+      return v ? ancora(chiave, `${esc(v.breve)} ${esc(v.anno)}`) + (dove ? `, ${esc(dove)}` : '') : manca(chiave);
     }
     return `(${voci.map(({ prima, meno, chiave, dove }) => {
       const v = cita(env, chiave);
@@ -362,4 +362,11 @@ export function rendi(testo, { bib = new Map(), risolvi = (s) => s, approfondime
 /** Le voci della pagina Risorse: siti con titolo, indirizzo e una nota facoltativa */
 export const rendiRisorse = (elenco, { bib = new Map(), risolvi = (s) => s } = {}) =>
   voci(elenco, { bib, risolvi, citati: new Set(), mancanti: new Set() });
-export const rendiRiga = (s) => md.renderInline(s || '', { bib: new Map(), risolvi: (x) => x, citati: new Set(), mancanti: new Set() });
+
+/* ---------- Titolo, sommario e obiettivi ---------- */
+// Solo grassetto, corsivo, evidenziato e barrato: questi testi compaiono anche dentro altri collegamenti
+const breve = new MarkdownIt('zero').enable(['emphasis', 'strikethrough', 'escape']).use(evidenzia);
+export const rendiRiga = (s) => breve.renderInline(s || '');
+/** Lo stesso testo senza i segni, dove l'HTML non può stare: scheda del browser, messaggi */
+export const senzaSegni = (s) =>
+  breve.parseInline(s || '', {})[0].children.map((t) => (t.type === 'softbreak' ? ' ' : t.content)).join('');

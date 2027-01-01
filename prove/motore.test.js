@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { archivio, formatta, leggiBib, scriviVoce } from '../src/lib/bib.js';
-import { cartellaDi, rendi, rendiRisorse, youtube, leggiTest } from '../src/lib/rendi.js';
+import { cartellaDi, rendi, rendiRiga, rendiRisorse, senzaSegni, youtube, leggiTest } from '../src/lib/rendi.js';
 import { leggiLezione, scriviLezione } from '../src/lib/lezione.js';
 import { leggiAlbero } from '../src/lib/mappe.js';
 
@@ -17,9 +17,9 @@ test('bibliografia: titolo, editore, città anno', () => {
   assert.equal(leggiBib(scriviVoce(leggiBib(BIB)[0]))[0].campi.title, "Comunit\\`{a} e potere");
 });
 test('citazioni', () => {
-  assert.match(r('Come dice @x.').html, /Rossi et al\. \(2020\)<\/a>\./);
+  assert.match(r('Come dice @x.').html, />Rossi et al\. 2020<\/a>\./);
   assert.match(r('Vero [vedi @x, p. 3; -@dewey1971b].').html, /\(vedi <a[^>]*>Rossi et al\. 2020<\/a>, p\. 3; <a[^>]*>1971a<\/a>\)/);
-  assert.match(r('@x [p. 4] dice').html, /\(2020, p\. 4\)/);
+  assert.match(r('@x [p. 4] dice').html, />Rossi et al\. 2020<\/a>, p\. 4 dice/);
   assert.deepEqual(r('scrivi a nome@scuola.it').citati.concat(r('scrivi a nome@scuola.it').mancanti), []);
   assert.deepEqual(r('@ignoto').mancanti, ['ignoto']);
   assert.match(r('> Testo\n> — @dewey1971, p. 3').html, /<figcaption><a[^>]*>John Dewey, <cite>Comunità e potere<\/cite><\/a>, p\. 3<\/figcaption>/);
@@ -30,6 +30,15 @@ test('PDF: il solo nome porta alla cartella dei documenti, gli altri indirizzi r
   assert.match(p('::: casa Compito\n[Scheda](a.pdf)\n:::'), /href="\/documenti\/a\.pdf"/);
   assert.match(p('![Foto](foto.jpg)'), /src="\/immagini\/foto\.jpg"/);
   assert.match(p('[A](/a.pdf) [B](https://x.it/b.pdf)'), /<a href="\/a\.pdf">A<\/a> <a href="https:\/\/x\.it\/b\.pdf">B/);
+});
+test('titolo, sommario e obiettivi: solo la formattazione, e il testo senza segni', () => {
+  const s = "L'*Apologia* è **un** ==testo== <b> & 3 * 4 \\*";
+  assert.equal(rendiRiga(s), "L'<em>Apologia</em> è <strong>un</strong> <mark>testo</mark> &lt;b&gt; &amp; 3 * 4 *");
+  assert.equal(senzaSegni(s), "L'Apologia è un testo <b> & 3 * 4 *");
+  assert.equal(rendiRiga('[a](https://x.it) @x costa 5$ # no'), '[a](https://x.it) @x costa 5$ # no');
+  assert.equal(rendiRiga('') + senzaSegni(undefined), '');
+  const l = leggiLezione(scriviLezione({ ...leggiLezione(''), titolo: '*Apologia*', sommario: '**a**: b\nc', obiettivi: ['==x== y', '*z*'] }));
+  assert.deepEqual([l.titolo, l.sommario, l.obiettivi], ['*Apologia*', '**a**: b\nc', ['==x== y', '*z*']]);
 });
 test('le note non si ripetono dentro i blocchi', () => {
   const h = r('A[^1]\n\n[^1]: nota\n\n> q\n> — @x\n\n```test\n? d\n+ a\n- b\n```').html;

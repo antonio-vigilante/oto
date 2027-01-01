@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Menu from '../components/Menu.astro';
 import { classi, dove, home, risolvi, sito, via } from '../lib/contenuti.js';
+import { rendiRiga } from '../lib/rendi.js';
 
 // Nei siti già in uso queste voci possono mancare
 const scuola = (sito.scuola || '').trim();
@@ -33,7 +34,7 @@ const sitoScuola = /^https?:\/\//i.test(indirizzo) ? indirizzo : indirizzo && !i
           {p.lezioni.map((l) => (
             <li><a href={via(`/lezioni/${l.id}/`)}>
               <span class="n">{l.n}</span>
-              <span><strong>{l.titolo}</strong>{l.bozza && <em class="bozza">bozza</em>}{l.sommario && <span>{l.sommario}</span>}</span>
+              <span><strong set:html={rendiRiga(l.titolo)} />{l.bozza && <em class="bozza">bozza</em>}{l.sommario && <span set:html={rendiRiga(l.sommario)} />}</span>
             </a></li>
           ))}
         </ol>
